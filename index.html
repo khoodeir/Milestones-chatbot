@@ -1,50 +1,53 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 /* ==========================================================================
-   1. DESIGN TOKENS
+   MILESTONES GROUP — CHAT WIDGET
+   1. DESIGN TOKENS (taken from the Milestones Group logo)
    ========================================================================== */
 :root{
-    /* Brand (unchanged) */
-    --mai-primary:      #29235F;
-    --mai-primary-dark: #1B1740;
-    --mai-primary-light:#3D3480;
-    --mai-accent:       #BED73B;
-    --mai-accent-dark:  #A6BE28;
+    /* Brand */
+    --mai-primary:       #0A1654;   /* logo navy */
+    --mai-primary-dark:  #060E3A;
+    --mai-primary-soft:  #E8EAF3;
+    --mai-accent:        #AED903;   /* logo lime */
+    --mai-accent-dark:   #8FB300;
 
     /* Neutrals */
-    --mai-bg:          #ffffff;
-    --mai-bot-bubble:  #F4F5F9;
-    --mai-text:        #1E1B3A;
-    --mai-muted:       #6B6E7B;
-    --mai-border:      #E7E8F0;
-    --mai-danger:      #E0384A;
-    --mai-online:      #31C46E;
+    --mai-surface:       #FFFFFF;
+    --mai-canvas:        #F5F6FA;
+    --mai-text:          #141A33;
+    --mai-muted:         #6A7086;
+    --mai-border:        #E3E5EE;
+    --mai-danger:        #C62839;
+    --mai-online:        #AED903;
 
     /* Scale */
+    --mai-radius-xs: 6px;
     --mai-radius-sm: 10px;
-    --mai-radius-md: 16px;
-    --mai-radius-lg: 22px;
-    --mai-radius-pill: 999px;
+    --mai-radius-md: 14px;
+    --mai-radius-lg: 18px;
 
-    --mai-shadow-sm: 0 2px 8px rgba(23, 15, 60, .08);
-    --mai-shadow-md: 0 12px 32px rgba(23, 15, 60, .16);
-    --mai-shadow-lg: 0 24px 64px rgba(15, 10, 40, .28);
+    --mai-shadow-sm: 0 1px 2px rgba(10, 22, 84, .06), 0 1px 3px rgba(10, 22, 84, .06);
+    --mai-shadow-md: 0 8px 24px rgba(10, 22, 84, .14);
+    --mai-shadow-lg: 0 24px 60px rgba(6, 14, 58, .24);
 
     --mai-ease: cubic-bezier(.22, 1, .36, 1);
-    --mai-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", "Helvetica Neue", sans-serif;
+    --mai-font: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce){
     #mai-root, #mai-root *{ animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 
-/* Isolate the widget's layout direction from the host page. Without this,
-   embedding on a page with <html dir="rtl"> (common on Arabic sites) flips
-   flexbox row order and breaks the avatar/bubble alignment below. Each
-   message bubble still gets its own dir="auto" so Arabic/English text
-   inside it shapes and aligns correctly regardless of this. */
+/* Keep the widget's own layout LTR so a host page with <html dir="rtl">
+   doesn't flip it. Each bubble still detects RTL/LTR from its own text. */
 #mai-root{ direction: ltr; }
 #mai-root, #mai-root *{ box-sizing: border-box; font-family: var(--mai-font); }
-#mai-root :focus-visible{ outline: 2px solid var(--mai-primary-light); outline-offset: 2px; }
+#mai-root button{ font-family: var(--mai-font); }
+#mai-root :focus-visible{ outline: 2px solid var(--mai-accent-dark); outline-offset: 2px; }
 
 /* ==========================================================================
    2. LAUNCHER BUTTON
@@ -53,53 +56,47 @@
     position: fixed;
     right: 24px;
     bottom: 24px;
-    width: 66px;
-    height: 66px;
+    width: 62px;
+    height: 62px;
     border: none;
     border-radius: 50%;
     background: #fff;
-    padding: 10px;
+    padding: 11px;
     cursor: pointer;
-    /* Thin brand-tinted border for definition on white pages, a soft
-       colored glow for presence, and a deeper drop shadow for lift. */
     box-shadow:
-        0 0 0 1px rgba(41,35,95,.10),
-        0 0 0 8px rgba(41,35,95,.05),
-        0 14px 30px rgba(23,15,60,.20);
-    transition: transform .2s var(--mai-ease), box-shadow .2s var(--mai-ease);
+        0 0 0 1px rgba(10,22,84,.10),
+        0 10px 28px rgba(10,22,84,.22);
+    transition: transform .2s var(--mai-ease), box-shadow .2s var(--mai-ease), opacity .2s;
     z-index: 2147483000;
     display: flex;
     align-items: center;
     justify-content: center;
-    animation: mai-breathe 3.2s ease-in-out infinite;
 }
-#mai-toggle:hover{
-    transform: scale(1.06);
-    box-shadow:
-        0 0 0 1px rgba(41,35,95,.14),
-        0 0 0 9px rgba(41,35,95,.07),
-        0 18px 38px rgba(23,15,60,.26);
-    animation-play-state: paused;
+#mai-toggle::after{
+    /* thin lime ring — brand accent */
+    content: "";
+    position: absolute; inset: -4px;
+    border-radius: 50%;
+    border: 2px solid var(--mai-accent);
+    opacity: 0;
+    transition: opacity .2s var(--mai-ease);
 }
-#mai-toggle:active{ transform: scale(.96); animation-play-state: paused; }
+#mai-toggle:hover{ transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(10,22,84,.12), 0 14px 34px rgba(10,22,84,.28); }
+#mai-toggle:hover::after{ opacity: 1; }
+#mai-toggle:active{ transform: scale(.97); }
 #mai-toggle img{ width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
-#mai-toggle.mai-has-unread{ animation: mai-pulse 1.8s var(--mai-ease) infinite; }
-
-@keyframes mai-breathe{
-    0%, 100%{ transform: scale(1); }
-    50%{ transform: scale(1.04); }
-}
-@keyframes mai-pulse{
-    0%, 100%{ box-shadow: 0 0 0 1px rgba(41,35,95,.10), 0 0 0 8px rgba(190,215,59,.35), 0 14px 30px rgba(23,15,60,.20); }
-    50%{      box-shadow: 0 0 0 1px rgba(41,35,95,.10), 0 0 0 12px rgba(190,215,59,0),   0 14px 30px rgba(23,15,60,.20); }
+#mai-toggle.mai-has-unread::after{ opacity: 1; animation: mai-ring 1.8s var(--mai-ease) infinite; }
+@keyframes mai-ring{
+    0%{ transform: scale(1); opacity: 1; }
+    100%{ transform: scale(1.25); opacity: 0; }
 }
 
 #mai-badge{
     position: absolute;
-    top: -2px; right: -2px;
-    min-width: 21px; height: 21px;
+    top: -3px; right: -3px;
+    min-width: 20px; height: 20px;
     padding: 0 5px;
-    border-radius: 50%;
+    border-radius: 10px;
     background: var(--mai-danger);
     color: #fff;
     font-size: 11px;
@@ -107,42 +104,40 @@
     display: none;
     align-items: center;
     justify-content: center;
-    border: 2.5px solid #fff;
+    border: 2px solid #fff;
+    z-index: 1;
 }
 
-/* Proactive teaser bubble */
+/* Proactive teaser */
 #mai-teaser{
     position: fixed;
-    right: 96px;
-    bottom: 34px;
-    max-width: 230px;
+    right: 98px;
+    bottom: 32px;
+    max-width: 250px;
     background: #fff;
     color: var(--mai-text);
-    padding: 12px 14px;
+    padding: 12px 14px 12px 16px;
     border-radius: var(--mai-radius-md);
+    border-left: 3px solid var(--mai-accent);
     box-shadow: var(--mai-shadow-md);
     font-size: 13.5px;
-    line-height: 1.45;
+    line-height: 1.5;
     display: none;
-    align-items: center;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 10px;
     cursor: pointer;
     z-index: 2147482999;
 }
-#mai-teaser.mai-show{ display: flex; animation: mai-teaser-in .45s cubic-bezier(.34, 1.56, .64, 1), mai-teaser-float 2.4s ease-in-out .45s infinite; }
-@keyframes mai-rise{ from{ opacity: 0; transform: translateY(8px); } to{ opacity: 1; transform: none; } }
-@keyframes mai-teaser-in{
-    from{ opacity: 0; transform: translateY(14px) scale(.9); }
-    to{ opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes mai-teaser-float{
-    0%, 100%{ transform: translateY(0); }
-    50%{ transform: translateY(-4px); }
-}
+#mai-teaser.mai-show{ display: flex; animation: mai-rise .35s var(--mai-ease); }
+#mai-teaser strong{ display: block; font-weight: 600; color: var(--mai-primary); margin-bottom: 1px; }
 #mai-teaser-close{
     background: none; border: none; color: var(--mai-muted);
-    font-size: 13px; cursor: pointer; padding: 3px; flex-shrink: 0; line-height: 1;
+    cursor: pointer; padding: 2px; flex-shrink: 0; line-height: 0;
+    border-radius: 4px;
 }
+#mai-teaser-close:hover{ color: var(--mai-text); background: var(--mai-canvas); }
+#mai-teaser-close svg{ width: 14px; height: 14px; }
+@keyframes mai-rise{ from{ opacity: 0; transform: translateY(8px); } to{ opacity: 1; transform: none; } }
 
 /* ==========================================================================
    3. PANEL SHELL
@@ -151,78 +146,82 @@
     position: fixed;
     right: 24px;
     bottom: 100px;
-    width: 392px;
+    width: 400px;
     height: 640px;
-    max-height: calc(100vh - 130px);
+    max-height: calc(100vh - 128px);
     display: none;
     flex-direction: column;
-    background: var(--mai-bg);
+    background: var(--mai-surface);
     border-radius: var(--mai-radius-lg);
     overflow: hidden;
     box-shadow: var(--mai-shadow-lg);
-    z-index: 2147483000;
-    opacity: 0;
-    transform: translateY(20px) scale(.97);
-    transition: opacity .22s var(--mai-ease), transform .22s var(--mai-ease);
+    border: 1px solid rgba(10,22,84,.08);
+    z-index: 2147483001;
 }
-#mai-box.mai-open{ display: flex; opacity: 1; transform: none; }
+#mai-box.mai-open{ display: flex; animation: mai-panel-in .24s var(--mai-ease); }
+@keyframes mai-panel-in{ from{ opacity: 0; transform: translateY(14px); } to{ opacity: 1; transform: none; } }
 
 /* ==========================================================================
    4. HEADER
    ========================================================================== */
 #mai-header{
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 13px 14px;
-    background: linear-gradient(135deg, var(--mai-primary), var(--mai-primary-light));
+    gap: 12px;
+    padding: 14px 14px 14px 16px;
+    background: var(--mai-primary);
     color: #fff;
     flex-shrink: 0;
 }
+#mai-header::after{
+    /* brand accent rule under the header */
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--mai-accent) 0 38%, rgba(255,255,255,.10) 38% 100%);
+}
 .mai-logo{
-    width: 40px; height: 40px;
-    border-radius: 12px;
+    width: 42px; height: 42px;
+    border-radius: 11px;
     background: #fff;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; overflow: hidden;
+    padding: 5px;
 }
-.mai-logo img{ width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.mai-logo img{ width: 100%; height: 100%; object-fit: contain; display: block; }
 .mai-header-text{ flex: 1; min-width: 0; }
-.mai-header-text .mai-title{
-    font-size: 15px; font-weight: 700; color: #fff;
+.mai-title{
+    font-size: 15px; font-weight: 600; color: #fff; letter-spacing: .1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    line-height: 1.3;
+}
+.mai-subtitle{
+    font-size: 12px; color: rgba(255,255,255,.72);
+    display: flex; align-items: center; gap: 6px;
+    line-height: 1.4;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.mai-status{
-    font-size: 12px; color: rgba(255,255,255,.8);
-    display: flex; align-items: center; gap: 5px;
-}
+.mai-status{ display: inline-flex; align-items: center; gap: 5px; }
 .mai-status::before{
     content: ""; width: 7px; height: 7px; border-radius: 50%;
     background: var(--mai-online); flex-shrink: 0;
-    animation: mai-dot-pulse 2s ease-in-out infinite;
 }
-.mai-status.mai-away::before{ background: rgba(255,255,255,.55); animation: mai-dot-pulse-away 2s ease-in-out infinite; }
-
-@keyframes mai-dot-pulse{
-    0%, 100%{ box-shadow: 0 0 0 0 rgba(49,196,110,.5); }
-    50%{ box-shadow: 0 0 0 4px rgba(49,196,110,0); }
-}
-@keyframes mai-dot-pulse-away{
-    0%, 100%{ box-shadow: 0 0 0 0 rgba(255,255,255,.35); }
-    50%{ box-shadow: 0 0 0 4px rgba(255,255,255,0); }
-}
+.mai-status.mai-away::before{ background: rgba(255,255,255,.45); }
+.mai-sep{ opacity: .45; }
 
 .mai-header-btn{
     width: 34px; height: 34px; flex-shrink: 0;
-    border: none; border-radius: 50%;
-    background: rgba(255,255,255,.14);
-    color: #fff;
+    border: none; border-radius: 9px;
+    background: transparent;
+    color: rgba(255,255,255,.88);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
-    transition: background .15s var(--mai-ease), transform .15s var(--mai-ease);
+    transition: background .15s var(--mai-ease), color .15s;
 }
-.mai-header-btn:hover{ background: rgba(255,255,255,.26); transform: scale(1.05); }
-.mai-header-btn svg{ width: 17px; height: 17px; }
+.mai-header-btn:hover{ background: rgba(255,255,255,.12); color: #fff; }
+.mai-header-btn svg{ width: 18px; height: 18px; }
+.mai-header-actions{ display: flex; align-items: center; gap: 2px; }
 
 /* Header overflow menu */
 #mai-menu-wrap{ position: relative; }
@@ -231,8 +230,9 @@
     top: 42px; right: 0;
     background: #fff;
     border-radius: var(--mai-radius-sm);
+    border: 1px solid var(--mai-border);
     box-shadow: var(--mai-shadow-md);
-    min-width: 190px;
+    min-width: 210px;
     padding: 6px;
     display: none;
     z-index: 5;
@@ -241,12 +241,14 @@
 .mai-menu-item{
     width: 100%; text-align: start;
     background: none; border: none;
-    padding: 9px 10px; border-radius: 8px;
+    padding: 10px 10px; border-radius: 7px;
     font-size: 13.5px; color: var(--mai-text);
-    cursor: pointer; display: flex; align-items: center; gap: 8px;
+    cursor: pointer; display: flex; align-items: center; gap: 10px;
 }
-.mai-menu-item:hover{ background: var(--mai-bot-bubble); }
-.mai-menu-item.mai-danger{ color: var(--mai-danger); }
+.mai-menu-item svg{ width: 16px; height: 16px; flex-shrink: 0; color: var(--mai-muted); }
+.mai-menu-item:hover{ background: var(--mai-canvas); }
+.mai-menu-item.mai-danger, .mai-menu-item.mai-danger svg{ color: var(--mai-danger); }
+.mai-menu-sep{ height: 1px; background: var(--mai-border); margin: 5px 4px; }
 
 /* ==========================================================================
    5. OFFLINE BANNER
@@ -255,228 +257,232 @@
     display: none;
     align-items: center;
     gap: 8px;
-    padding: 8px 14px;
-    background: #FFF6E5;
-    color: #92620C;
+    padding: 9px 16px;
+    background: #FFF7E6;
+    color: #8A5A00;
     font-size: 12.5px;
     flex-shrink: 0;
-    border-bottom: 1px solid #F5E3B8;
+    border-bottom: 1px solid #F3E2B6;
 }
 #mai-offline-banner.mai-show{ display: flex; }
+#mai-offline-banner svg{ flex-shrink: 0; }
 
 /* ==========================================================================
    6. MESSAGES AREA
    ========================================================================== */
-#mai-messages-wrap{ position: relative; flex: 1; min-height: 0; }
+#mai-messages-wrap{ position: relative; flex: 1; min-height: 0; background: var(--mai-canvas); }
 #mai-messages{
     position: absolute; inset: 0;
-    padding: 16px 16px 6px;
+    padding: 18px 16px 8px;
     overflow-y: auto;
-    background: #fff;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     display: flex; flex-direction: column;
     scroll-behavior: smooth;
 }
 #mai-messages::-webkit-scrollbar{ width: 6px; }
-#mai-messages::-webkit-scrollbar-thumb{ background: #DCDCE8; border-radius: 10px; }
+#mai-messages::-webkit-scrollbar-thumb{ background: #D3D6E2; border-radius: 10px; }
 
-#mai-watermark{
-    position: absolute; inset: 0;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 62%;
-    opacity: .06;
-    pointer-events: none;
+/* Welcome card (first visit) */
+.mai-intro{
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+    padding: 10px 12px 18px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--mai-border);
 }
+.mai-intro img{ width: 140px; height: auto; display: block; margin-bottom: 10px; }
+.mai-intro p{ margin: 0; font-size: 12.5px; color: var(--mai-muted); line-height: 1.55; max-width: 290px; }
 
 .mai-day-divider{
     align-self: center;
-    font-size: 11.5px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .3px;
     color: var(--mai-muted);
-    background: var(--mai-bot-bubble);
-    padding: 3px 10px;
-    border-radius: var(--mai-radius-pill);
-    margin: 10px 0;
+    padding: 2px 10px;
+    margin: 12px 0 6px;
+    text-transform: uppercase;
 }
 
 .mai-row{
     display: flex;
     align-items: flex-end;
-    gap: 7px;
+    gap: 8px;
     max-width: 100%;
     position: relative;
-    margin: 10px 0;
+    margin: 10px 0 0;
 }
 .mai-row-user{ justify-content: flex-end; }
 .mai-row-bot{ justify-content: flex-start; }
 .mai-row.mai-grouped{ margin-top: 4px; }
 
 .mai-avatar{
-    width: 24px; height: 24px; border-radius: 50%;
+    width: 28px; height: 28px; border-radius: 50%;
     background: #fff; border: 1px solid var(--mai-border);
-    padding: 2px; flex-shrink: 0; object-fit: contain;
+    padding: 3px; flex-shrink: 0; object-fit: contain;
 }
-.mai-avatar-spacer{ width: 24px; flex-shrink: 0; }
+.mai-avatar-spacer{ width: 28px; flex-shrink: 0; }
 
 .mai-msg{
-    padding: 9px 13px;
+    padding: 10px 14px 7px;
     border-radius: var(--mai-radius-md);
-    max-width: 76%;
-    line-height: 1.48;
+    max-width: 78%;
+    line-height: 1.6;
     font-size: 14.5px;
     word-wrap: break-word;
     overflow-wrap: anywhere;
-    white-space: pre-wrap;
     text-align: start;
-    /* Choose RTL/LTR from the first strong character in the message. */
     unicode-bidi: plaintext;
     animation: mai-msg-in .18s var(--mai-ease);
 }
-.mai-msg-text{
-    text-align: start;
-    unicode-bidi: plaintext;
-}
-
-@keyframes mai-msg-in{ from{ opacity: 0; transform: translateY(5px); } to{ opacity: 1; transform: none; } }
+.mai-msg-text{ text-align: start; unicode-bidi: plaintext; }
+@keyframes mai-msg-in{ from{ opacity: 0; transform: translateY(4px); } to{ opacity: 1; transform: none; } }
 
 .mai-user{
-    background: linear-gradient(135deg, var(--mai-primary), var(--mai-primary-light));
+    background: var(--mai-primary);
     color: #fff;
-    border-bottom-right-radius: 5px;
+    border-bottom-right-radius: var(--mai-radius-xs);
 }
 .mai-bot{
-    background: var(--mai-bot-bubble);
+    background: #fff;
     color: var(--mai-text);
-    border-bottom-left-radius: 5px;
+    border: 1px solid var(--mai-border);
+    box-shadow: var(--mai-shadow-sm);
+    border-bottom-left-radius: var(--mai-radius-xs);
 }
-.mai-msg.mai-failed{ background: #FDEAEC; color: var(--mai-danger); cursor: pointer; }
+.mai-msg.mai-failed{ background: #FCEBED; color: var(--mai-danger); border: 1px solid #F3C7CD; cursor: pointer; }
 
 .mai-meta{
-    display: flex; align-items: center; gap: 4px;
-    font-size: 10px; opacity: .65; margin-top: 3px;
+    display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+    font-size: 10.5px; opacity: .6; margin-top: 2px;
     direction: ltr;
     unicode-bidi: isolate;
-    text-align: end;
 }
-.mai-user .mai-meta{ justify-content: flex-end; }
 .mai-meta svg{ width: 12px; height: 12px; }
-.mai-meta.mai-retry{ color: var(--mai-danger); opacity: 1; text-decoration: underline; cursor: pointer; }
+.mai-retry{ color: var(--mai-danger); font-weight: 500; }
+.mai-failed .mai-meta{ opacity: 1; }
 
 /* Typing indicator */
 .mai-typing{
-    background: var(--mai-bot-bubble);
-    border-bottom-left-radius: 5px;
-    padding: 11px 15px;
+    background: #fff;
+    border: 1px solid var(--mai-border);
+    border-bottom-left-radius: var(--mai-radius-xs);
+    padding: 12px 15px;
     border-radius: var(--mai-radius-md);
     display: flex; gap: 4px;
 }
 .mai-typing span{
     width: 6px; height: 6px; border-radius: 50%;
-    background: #9698A6; animation: mai-bounce 1.1s infinite;
+    background: var(--mai-primary); opacity: .35;
+    animation: mai-bounce 1.1s infinite;
 }
 .mai-typing span:nth-child(2){ animation-delay: .15s; }
 .mai-typing span:nth-child(3){ animation-delay: .3s; }
 @keyframes mai-bounce{
-    0%, 60%, 100%{ transform: translateY(0); opacity: .5; }
-    30%{ transform: translateY(-5px); opacity: 1; }
+    0%, 60%, 100%{ transform: translateY(0); opacity: .3; }
+    30%{ transform: translateY(-4px); opacity: .8; }
 }
 
 /* Quick reply chips */
 .mai-chips{
     display: flex; flex-wrap: wrap; gap: 8px;
-    margin: 6px 0 12px 31px;
+    margin: 10px 0 6px 36px;
 }
 .mai-chip{
-    border: 1.5px solid var(--mai-primary);
+    border: 1px solid rgba(10,22,84,.25);
     color: var(--mai-primary);
     background: #fff;
-    border-radius: var(--mai-radius-pill);
-    padding: 7px 13px;
-    font-size: 12.5px; font-weight: 600;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px; font-weight: 500;
     cursor: pointer;
-    transition: background .15s, color .15s, transform .1s;
-    white-space: nowrap;
+    transition: background .15s, color .15s, border-color .15s;
+    text-align: start;
 }
-.mai-chip:hover{ background: var(--mai-primary); color: #fff; }
-.mai-chip:active{ transform: scale(.96); }
+.mai-chip:hover{ background: var(--mai-primary); border-color: var(--mai-primary); color: #fff; }
 
 /* Scroll-to-bottom button */
 #mai-scroll-btn{
     position: absolute;
-    right: 14px; bottom: 14px;
+    right: 14px; bottom: 12px;
     width: 36px; height: 36px;
     border-radius: 50%;
     background: #fff;
     color: var(--mai-primary);
     border: 1px solid var(--mai-border);
-    box-shadow: var(--mai-shadow-sm);
+    box-shadow: var(--mai-shadow-md);
     display: none; align-items: center; justify-content: center;
     cursor: pointer;
     z-index: 3;
 }
+#mai-scroll-btn svg{ width: 18px; height: 18px; }
 #mai-scroll-btn.mai-show{ display: flex; animation: mai-rise .15s var(--mai-ease); }
 #mai-scroll-btn .mai-dot{
-    position: absolute; top: -2px; right: -2px;
+    position: absolute; top: -1px; right: -1px;
     width: 9px; height: 9px; border-radius: 50%;
-    background: var(--mai-danger); border: 1.5px solid #fff; display: none;
+    background: var(--mai-accent); border: 1.5px solid #fff; display: none;
 }
 #mai-scroll-btn.mai-has-new .mai-dot{ display: block; }
 
 /* ==========================================================================
-   7. INPUT ROW
+   7. COMPOSER
    ========================================================================== */
-#mai-input-row{
-    display: flex; align-items: flex-end; gap: 6px;
-    padding: 10px 12px;
+#mai-composer{
     background: #fff;
     border-top: 1px solid var(--mai-border);
+    padding: 12px 14px 8px;
     flex-shrink: 0;
 }
+#mai-input-row{
+    display: flex; align-items: flex-end; gap: 8px;
+    padding: 5px 5px 5px 14px;
+    border: 1px solid var(--mai-border);
+    border-radius: 12px;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+}
+#mai-input-row:focus-within{ border-color: var(--mai-primary); box-shadow: 0 0 0 3px rgba(10,22,84,.08); }
 #mai-message{
     flex: 1; min-width: 0;
-    padding: 10px 16px;
-    border-radius: var(--mai-radius-pill);
-    border: 1.5px solid var(--mai-border);
-    background: #fff;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
     font-size: 14.5px;
     outline: none;
     color: var(--mai-text);
     resize: none;
     overflow-y: auto;
     max-height: 116px;
-    line-height: 1.4;
+    line-height: 1.5;
     display: block;
     text-align: start;
     unicode-bidi: plaintext;
-    transition: border-color .15s, box-shadow .15s;
 }
-#mai-message::placeholder{ color: #A1A3AF; }
-#mai-message:focus{ border-color: var(--mai-primary); box-shadow: 0 0 0 3px rgba(41,35,95,.10); }
-#mai-message:disabled{ background: #F5F5F7; cursor: not-allowed; }
-
-.mai-icon-btn{
-    width: 38px; height: 38px; flex-shrink: 0;
-    border: none; border-radius: 50%;
-    background: none; color: var(--mai-primary);
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: background .15s, transform .15s, opacity .15s;
-}
-.mai-icon-btn svg{ width: 20px; height: 20px; }
-.mai-icon-btn:hover:not(:disabled){ background: var(--mai-bot-bubble); transform: scale(1.05); }
-.mai-icon-btn:disabled{ opacity: .45; cursor: not-allowed; }
+#mai-root #mai-message:focus-visible{ outline: none; }
+#mai-message::placeholder{ color: #9A9FB2; }
+#mai-message:disabled{ cursor: not-allowed; opacity: .7; }
 
 #mai-send{
-    width: 40px; height: 40px; flex-shrink: 0;
-    border: none; border-radius: 50%;
+    width: 38px; height: 38px; flex-shrink: 0;
+    border: none; border-radius: 9px;
     background: var(--mai-primary); color: #fff;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(41,35,95,.28);
     display: flex; align-items: center; justify-content: center;
-    transition: background .15s, transform .15s, opacity .15s;
+    transition: background .15s, opacity .15s;
 }
-#mai-send svg{ width: 19px; height: 19px; }
-#mai-send:hover:not(:disabled){ background: var(--mai-primary-dark); transform: scale(1.06); }
-#mai-send:disabled{ opacity: .5; cursor: not-allowed; }
+#mai-send svg{ width: 18px; height: 18px; }
+#mai-send:hover:not(:disabled){ background: var(--mai-primary-dark); }
+#mai-send:disabled{ background: #C9CDDB; cursor: not-allowed; }
+
+.mai-footnote{
+    margin: 7px 0 0;
+    text-align: center;
+    font-size: 10.5px;
+    color: #9A9FB2;
+    line-height: 1.4;
+}
+.mai-footnote b{ font-weight: 600; color: var(--mai-muted); }
 
 /* ==========================================================================
    8. MOBILE
@@ -484,75 +490,105 @@
 @media (max-width: 640px){
     #mai-box{
         right: 0; left: 0; top: 0; bottom: 0;
-        width: 100%; height: 100%;
-        max-height: none; border-radius: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
     }
+    #mai-box.mai-open{ animation: mai-sheet-in .26s var(--mai-ease); }
+    @keyframes mai-sheet-in{ from{ transform: translateY(24px); opacity: 0; } to{ transform: none; opacity: 1; } }
+
     #mai-header{
-        padding-top: calc(13px + env(safe-area-inset-top));
+        padding-top: calc(12px + env(safe-area-inset-top));
+        padding-bottom: 12px;
         padding-left: calc(14px + env(safe-area-inset-left));
-        padding-right: calc(14px + env(safe-area-inset-right));
+        padding-right: calc(8px + env(safe-area-inset-right));
     }
+    .mai-logo{ width: 38px; height: 38px; }
+    .mai-header-btn{ width: 40px; height: 40px; }  /* larger touch targets */
     #mai-messages{
-        padding-left: calc(16px + env(safe-area-inset-left));
-        padding-right: calc(16px + env(safe-area-inset-right));
-    }
-    #mai-input-row{
-        padding-bottom: calc(10px + env(safe-area-inset-bottom));
         padding-left: calc(12px + env(safe-area-inset-left));
         padding-right: calc(12px + env(safe-area-inset-right));
     }
-    #mai-message{ font-size: 16px; } /* prevents iOS auto-zoom on focus */
-    .mai-msg{ max-width: 86%; }
-    #mai-toggle{ right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
-    #mai-teaser{ display: none !important; } /* avoid overlap with small screens */
+    #mai-composer{
+        padding-left: calc(10px + env(safe-area-inset-left));
+        padding-right: calc(10px + env(safe-area-inset-right));
+        padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    }
+    #mai-message{ font-size: 16px; }           /* prevents iOS zoom on focus */
+    .mai-msg{ max-width: 84%; font-size: 15px; }
+    .mai-chips{ margin-left: 0; }
+    #mai-toggle{ right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 58px; height: 58px; }
+    #mai-root.mai-is-open #mai-toggle{ opacity: 0; pointer-events: none; }
+    #mai-teaser{ display: none !important; }
 }
+
+/* Desktop-only: the close button lives in the header on all sizes, but the
+   launcher also toggles on desktop, so nothing else to change here. */
 </style>
 
 <div id="mai-root">
 
-    <div id="mai-teaser">
-        <span id="mai-teaser-text">👋 Need help? Chat with us!</span>
-        <button id="mai-teaser-close" aria-label="Dismiss">✕</button>
+    <div id="mai-teaser" role="status">
+        <span id="mai-teaser-text"><strong>Milestones Group</strong>How can we assist you today?</span>
+        <button id="mai-teaser-close" aria-label="Dismiss">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
     </div>
 
-    <button id="mai-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Open chat">
+    <button id="mai-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Open chat with Milestones Group">
         <img id="mai-toggle-logo" src="" alt="">
         <span id="mai-badge" aria-hidden="true"></span>
     </button>
 
-    <div id="mai-box" role="dialog" aria-modal="true" aria-label="Milestones AI Chat" aria-hidden="true">
+    <div id="mai-box" role="dialog" aria-modal="true" aria-label="Milestones Group Assistant" aria-hidden="true">
 
         <div id="mai-header">
-            <div class="mai-logo"><img id="mai-header-logo" src="" alt="Milestones"></div>
+            <div class="mai-logo"><img id="mai-header-logo" src="" alt="Milestones Group"></div>
             <div class="mai-header-text">
-                <div class="mai-title">Milestones AI Assistant</div>
-                <div class="mai-status" id="mai-status">Active now</div>
+                <div class="mai-title">Milestones Group</div>
+                <div class="mai-subtitle">
+                    <span>Virtual Assistant</span><span class="mai-sep">|</span>
+                    <span class="mai-status" id="mai-status">Online</span>
+                </div>
             </div>
 
-            <button class="mai-header-btn" id="mai-whatsapp" aria-label="Chat with us on WhatsApp" title="Chat on WhatsApp">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91C21.96 6.45 17.5 2 12.04 2m0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.25 8.24m4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.4-.12-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07s.89 2.4 1.01 2.57c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.28"/></svg>
-            </button>
-
-            <div id="mai-menu-wrap">
-                <button class="mai-header-btn" id="mai-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="More options">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            <div class="mai-header-actions">
+                <button class="mai-header-btn" id="mai-whatsapp" aria-label="Contact us on WhatsApp" title="Contact us on WhatsApp">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91C21.96 6.45 17.5 2 12.04 2m0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.25 8.24m4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.4-.12-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07s.89 2.4 1.01 2.57c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.28"/></svg>
                 </button>
-                <div id="mai-menu" role="menu">
-                    <button class="mai-menu-item mai-danger" id="mai-clear-chat" role="menuitem">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
-                        Clear conversation
+
+                <div id="mai-menu-wrap">
+                    <button class="mai-header-btn" id="mai-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="More options" title="More options">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
                     </button>
+                    <div id="mai-menu" role="menu">
+                        <button class="mai-menu-item" id="mai-menu-whatsapp" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            Talk to our team
+                        </button>
+                        <div class="mai-menu-sep"></div>
+                        <button class="mai-menu-item mai-danger" id="mai-clear-chat" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
+                            Clear conversation
+                        </button>
+                    </div>
                 </div>
+
+                <button class="mai-header-btn" id="mai-close" aria-label="Close chat" title="Close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
             </div>
         </div>
 
         <div id="mai-offline-banner" role="status">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
-            You're offline — messages will send once you're back online.
+            You are offline. Messages will be sent once the connection is restored.
         </div>
 
         <div id="mai-messages-wrap">
-            <div id="mai-watermark" aria-hidden="true"></div>
             <div id="mai-messages" aria-live="polite"></div>
             <button id="mai-scroll-btn" aria-label="Scroll to latest messages">
                 <span class="mai-dot"></span>
@@ -560,11 +596,14 @@
             </button>
         </div>
 
-        <div id="mai-input-row">
-            <textarea id="mai-message" autocomplete="off" placeholder="Write a message…" rows="1" dir="auto"></textarea>
-            <button id="mai-send" aria-label="Send message">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-            </button>
+        <div id="mai-composer">
+            <div id="mai-input-row">
+                <textarea id="mai-message" autocomplete="off" placeholder="Type your message… | اكتب رسالتك…" rows="1" dir="auto" aria-label="Message"></textarea>
+                <button id="mai-send" aria-label="Send message" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+            </div>
+            <p class="mai-footnote">Powered by <b>Milestones Group</b> AI</p>
         </div>
     </div>
 
@@ -580,19 +619,24 @@
     var WEBHOOK          = "https://students.milestones-tech.com/webhook/Milestones_ChatBot_v2";
     var WHATSAPP_NUMBER  = "201288818012"; // international format, digits only
     var MAX_HISTORY      = 60;
-    var STATUS_CHECK_INTERVAL = 60 * 1000; // how often to re-check the system status
+    var STATUS_CHECK_INTERVAL = 60 * 1000;
 
-    // Quick-reply chips shown alongside the welcome message for first-time
-    // visitors. Customize the labels for your business, or set to an empty
-    // array ([]) to disable chips entirely.
+    // Quick-reply buttons shown under the welcome message for first-time
+    // visitors. Set to [] to hide them.
     var QUICK_REPLIES = [];
 
-    // Path to your logo image. Must be reachable from the page you embed
-    // this on (same folder, or update to an absolute/relative path or a
-    // full URL like "https://yourdomain.com/assets/logo.png").
-    // It's used for: the launcher icon, the header avatar, and the
-    // chat-background watermark.
-    var LOGO_URL = "milestones_group_logo.png";
+    // Logo files (same folder as this page, or full URLs).
+    //  - LOGO_MARK_URL: the round symbol only — launcher, header, avatars.
+    //  - LOGO_FULL_URL: full logo with "Milestones Group" — welcome card.
+    var LOGO_MARK_URL = "milestones_mark.png";
+    var LOGO_FULL_URL = "milestones_group_logo.png";
+
+    // Welcome message (Arabic + English). Shown on the first visit only.
+    var WELCOME_MESSAGE =
+        "مرحباً بك في مايلستونز جروب.\nكيف يمكننا مساعدتك اليوم؟\n\n" +
+        "Welcome to Milestones Group.\nHow may we assist you today?";
+
+    var INTRO_TEXT = "Official distributor of leading collaboration and AV brands. Ask us about products, solutions and availability.";
 
     var SESSION_KEY = "mai_session_id";
     var HISTORY_KEY = "mai_chat_history";
@@ -600,26 +644,26 @@
     /* ======================================================================
        DOM REFERENCES
        ====================================================================== */
-    var root          = document.getElementById("mai-root");
+    var root           = document.getElementById("mai-root");
     var toggleBtn      = document.getElementById("mai-toggle");
     var badge          = document.getElementById("mai-badge");
     var box            = document.getElementById("mai-box");
-    var messagesWrap   = document.getElementById("mai-messages-wrap");
     var messages       = document.getElementById("mai-messages");
-    var watermark      = document.getElementById("mai-watermark");
     var scrollBtn      = document.getElementById("mai-scroll-btn");
     var input          = document.getElementById("mai-message");
     var sendBtn        = document.getElementById("mai-send");
     var statusEl       = document.getElementById("mai-status");
     var offlineBanner  = document.getElementById("mai-offline-banner");
+    var closeBtn       = document.getElementById("mai-close");
 
     var menuBtn        = document.getElementById("mai-menu-btn");
     var menu           = document.getElementById("mai-menu");
     var clearChatBtn   = document.getElementById("mai-clear-chat");
     var whatsappBtn    = document.getElementById("mai-whatsapp");
+    var menuWhatsapp   = document.getElementById("mai-menu-whatsapp");
 
     var teaser         = document.getElementById("mai-teaser");
-    var teaserClose     = document.getElementById("mai-teaser-close");
+    var teaserClose    = document.getElementById("mai-teaser-close");
 
     /* ======================================================================
        STATE
@@ -643,9 +687,14 @@
     }
 
     function linkifyPhones(escapedHtml){
-        // Keeps phone numbers left-to-right even inside RTL Arabic text.
+        // Keeps phone numbers left-to-right even inside Arabic text.
         return escapedHtml.replace(/(\+?\d[\d\s\-]{6,}\d)/g,
             '<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">$1</span>');
+    }
+
+    function linkifyUrls(escapedHtml){
+        return escapedHtml.replace(/\b(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g,
+            '<a href="$1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">$1</a>');
     }
 
     function timeLabel(date){
@@ -693,7 +742,7 @@
             list.push(entry);
             if(list.length > MAX_HISTORY) list = list.slice(list.length - MAX_HISTORY);
             localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
-        }catch(e){ /* storage unavailable — chat still works for this session */ }
+        }catch(e){}
     }
 
     function clearHistory(){
@@ -702,43 +751,26 @@
     }
 
     /* ======================================================================
-       WORKING HOURS / STATUS
+       STATUS
        ====================================================================== */
     function setStatus(isOnline){
         if(isOnline){
-            statusEl.textContent = "Active now";
+            statusEl.textContent = "Online";
             statusEl.classList.remove("mai-away");
         } else {
-            statusEl.textContent = "Leave us a message";
+            statusEl.textContent = "Away";
             statusEl.classList.add("mai-away");
         }
     }
 
-    // Pings the backend without waiting for/reading a real response body —
-    // mode: "no-cors" means the fetch promise resolves as long as the
-    // request reached the server (whatever status code it replies with),
-    // and rejects only on an actual network/connection failure. That's
-    // enough to tell "system is up" from "system is down".
+    // no-cors HEAD: resolves if the server is reachable, rejects on network failure.
     function checkSystemStatus(){
         if(!navigator.onLine){ setStatus(false); return; }
-
-        var hasAbort = typeof AbortController !== "undefined";
-        var controller = hasAbort ? new AbortController() : null;
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         var timeoutId = setTimeout(function(){ if(controller) controller.abort(); }, 6000);
-
-        fetch(WEBHOOK, {
-            method: "HEAD",
-            mode: "no-cors",
-            signal: controller ? controller.signal : undefined
-        })
-        .then(function(){
-            clearTimeout(timeoutId);
-            setStatus(true);
-        })
-        .catch(function(){
-            clearTimeout(timeoutId);
-            setStatus(false);
-        });
+        fetch(WEBHOOK, { method: "HEAD", mode: "no-cors", signal: controller ? controller.signal : undefined })
+            .then(function(){ clearTimeout(timeoutId); setStatus(true); })
+            .catch(function(){ clearTimeout(timeoutId); setStatus(false); });
     }
 
     /* ======================================================================
@@ -751,12 +783,12 @@
             var osc = ctx.createOscillator();
             var gain = ctx.createGain();
             osc.type = "sine";
-            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.setValueAtTime(740, ctx.currentTime);
             gain.gain.setValueAtTime(0.001, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+            gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
             osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(); osc.stop(ctx.currentTime + 0.33);
+            osc.start(); osc.stop(ctx.currentTime + 0.3);
             osc.onended = function(){ if(ctx.close) ctx.close(); };
         }catch(e){}
     }
@@ -783,17 +815,25 @@
         messages.scrollTo({ top: messages.scrollHeight, behavior: smooth === false ? "auto" : "smooth" });
     }
     messages.addEventListener("scroll", function(){
-        if(isNearBottom()){
-            scrollBtn.classList.remove("mai-show", "mai-has-new");
-        } else {
-            scrollBtn.classList.add("mai-show");
-        }
+        if(isNearBottom()) scrollBtn.classList.remove("mai-show", "mai-has-new");
+        else scrollBtn.classList.add("mai-show");
     });
     scrollBtn.addEventListener("click", function(){ scrollToBottom(true); });
 
     /* ======================================================================
        MESSAGE RENDERING
        ====================================================================== */
+    function renderIntro(){
+        var intro = document.createElement("div");
+        intro.className = "mai-intro";
+        var img = document.createElement("img");
+        img.src = LOGO_FULL_URL; img.alt = "Milestones Group";
+        var p = document.createElement("p");
+        p.textContent = INTRO_TEXT;
+        intro.appendChild(img); intro.appendChild(p);
+        messages.appendChild(intro);
+    }
+
     function maybeInsertDayDivider(date){
         var label = dayLabel(date);
         if(label !== state.lastRenderedDay){
@@ -806,14 +846,11 @@
     }
 
     function lastMessageSender(){
-        var rows = messages.querySelectorAll(".mai-row");
-        if(!rows.length) return null;
-        var last = rows[rows.length - 1];
+        var last = messages.lastElementChild;
+        if(!last || !last.classList.contains("mai-row")) return null;
         return last.classList.contains("mai-row-user") ? "user" : "bot";
     }
 
-    // Renders one text message. type: "user" | "bot".
-    // Returns the row element so callers can update delivery status later.
     function addMessage(kind, content, type, opts){
         opts = opts || {};
         var now = opts.date || new Date();
@@ -824,9 +861,6 @@
         row.className = "mai-row " + (type === "user" ? "mai-row-user" : "mai-row-bot") + (grouped ? " mai-grouped" : "");
 
         if(type !== "user"){
-            // Only show the avatar on the first message of a consecutive
-            // group; grouped follow-ups get a same-width spacer so the
-            // bubbles still align, matching common chat-app conventions.
             if(grouped){
                 var spacer = document.createElement("span");
                 spacer.className = "mai-avatar-spacer";
@@ -834,7 +868,7 @@
             } else {
                 var avatar = document.createElement("img");
                 avatar.className = "mai-avatar";
-                avatar.src = LOGO_URL;
+                avatar.src = LOGO_MARK_URL;
                 avatar.alt = "";
                 row.appendChild(avatar);
             }
@@ -847,9 +881,7 @@
         var textDiv = document.createElement("div");
         textDiv.className = "mai-msg-text";
         textDiv.dir = "auto";
-        textDiv.style.unicodeBidi = "plaintext";
-        var html = linkifyPhones(escapeHtml(String(content))).replace(/\n/g, "<br>");
-        textDiv.innerHTML = html;
+        textDiv.innerHTML = linkifyPhones(linkifyUrls(escapeHtml(String(content)))).replace(/\n/g, "<br>");
         bubble.appendChild(textDiv);
 
         var meta = document.createElement("div");
@@ -861,29 +893,24 @@
         row.appendChild(bubble);
         messages.appendChild(row);
 
+        if(type === "bot" && !isNearBottom() && !opts.skipSave) scrollBtn.classList.add("mai-has-new");
         scrollToBottom(true);
 
         if(!opts.skipSave){
-            saveHistoryEntry({
-                kind: "text",
-                content: content,
-                type: type,
-                date: now.toISOString()
-            });
+            saveHistoryEntry({ kind: "text", content: content, type: type, date: now.toISOString() });
         }
-
         return { row: row, bubble: bubble, meta: meta };
     }
 
     function markDelivered(handle){
         if(!handle) return;
-        handle.meta.innerHTML += ' <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+        handle.meta.innerHTML += ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
     }
 
     function markFailed(handle, retryFn){
         if(!handle) return;
         handle.bubble.classList.add("mai-failed");
-        handle.meta.innerHTML = '<span class="mai-retry">⚠️ Not sent · tap to retry</span>';
+        handle.meta.innerHTML = '<span class="mai-retry">Not sent · Tap to retry</span>';
         var retry = function(){
             handle.bubble.classList.remove("mai-failed");
             handle.meta.innerHTML = '<span class="mai-meta-time">' + timeLabel(new Date()) + "</span>";
@@ -897,9 +924,10 @@
         row.className = "mai-row mai-row-bot";
         row.id = "mai-typing-row";
         var avatar = document.createElement("img");
-        avatar.className = "mai-avatar"; avatar.src = LOGO_URL; avatar.alt = "";
+        avatar.className = "mai-avatar"; avatar.src = LOGO_MARK_URL; avatar.alt = "";
         var bubble = document.createElement("div");
         bubble.className = "mai-typing";
+        bubble.setAttribute("aria-label", "Assistant is typing");
         bubble.innerHTML = "<span></span><span></span><span></span>";
         row.appendChild(avatar); row.appendChild(bubble);
         messages.appendChild(row);
@@ -918,6 +946,7 @@
             var chip = document.createElement("button");
             chip.type = "button";
             chip.className = "mai-chip";
+            chip.dir = "auto";
             chip.textContent = label;
             chip.addEventListener("click", function(){
                 input.value = label;
@@ -935,15 +964,12 @@
        ====================================================================== */
     function setSending(isSending){
         state.isSending = isSending;
-        sendBtn.disabled = isSending;
         input.disabled = isSending;
+        refreshSendState();
     }
 
-    function refreshSendIcon(){
-        var hasContent = input.value.trim().length > 0;
-        sendBtn.innerHTML = hasContent
-            ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>'
-            : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21h2a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H2v11zM22.16 10.76a2 2 0 0 0-1.5-.76H15l.85-4.3a2.87 2.87 0 0 0-.78-2.57A2.83 2.83 0 0 0 13 2c-.42 0-.83.15-1.15.42a2 2 0 0 0-.55.78L9 8.35V19a2 2 0 0 0 2 2h7.24a2 2 0 0 0 1.94-1.51l2-8a2 2 0 0 0-.02-1z"/></svg>';
+    function refreshSendState(){
+        sendBtn.disabled = state.isSending || input.value.trim().length === 0;
     }
 
     function sendToWebhook(payload, handle){
@@ -967,14 +993,14 @@
         .then(function(replyText){
             hideTyping();
             markDelivered(handle);
-            addMessage("text", replyText || ".", "bot");
+            addMessage("text", replyText || "…", "bot");
             if(!box.classList.contains("mai-open")){
                 bumpUnread();
                 playNotifySound();
             }
         })
         .catch(function(err){
-            console.error("Milestones AI chat error:", err);
+            console.error("Milestones chat error:", err);
             hideTyping();
             markFailed(handle, function(){ sendToWebhook(payload, handle); });
         })
@@ -987,20 +1013,14 @@
     function sendMessage(){
         if(state.isSending) return;
         var text = input.value.trim();
-
-        if(!text){
-            // Empty send = thumbs-up, Messenger-style default action
-            var thumbHandle = addMessage("text", "👍", "user");
-            sendToWebhook({ type: "text", message: "👍" }, thumbHandle);
-            return;
-        }
+        if(!text) return;
 
         var handle = addMessage("text", text, "user");
         sendToWebhook({ type: "text", message: text }, handle);
 
         input.value = "";
         autoResizeInput();
-        refreshSendIcon();
+        refreshSendState();
     }
 
     /* ======================================================================
@@ -1012,9 +1032,11 @@
             history.forEach(function(entry){
                 addMessage("text", entry.content, entry.type, { date: new Date(entry.date), skipSave: true });
             });
-            return; // returning visitor with saved history — skip the intro & chips
+            scrollToBottom(false);
+            return;
         }
-        addMessage("text", "👋 Hi there! Welcome to Milestones.\nHow can we help you today?", "bot", { skipSave: true });
+        renderIntro();
+        addMessage("text", WELCOME_MESSAGE, "bot", { skipSave: true });
         renderQuickReplies();
     }
 
@@ -1026,6 +1048,7 @@
     function openChat(){
         state.lastFocusedEl = document.activeElement;
         box.classList.add("mai-open");
+        root.classList.add("mai-is-open");
         box.setAttribute("aria-hidden", "false");
         toggleBtn.setAttribute("aria-expanded", "true");
         clearUnread();
@@ -1046,39 +1069,31 @@
 
     function closeChat(){
         box.classList.remove("mai-open");
+        root.classList.remove("mai-is-open");
         box.setAttribute("aria-hidden", "true");
         toggleBtn.setAttribute("aria-expanded", "false");
         document.documentElement.style.overflow = "";
         document.body.style.overflow = "";
         menu.classList.remove("mai-open");
         resetMobileBoxSizing();
-        if(state.lastFocusedEl) state.lastFocusedEl.focus();
+        if(state.lastFocusedEl && state.lastFocusedEl.focus) state.lastFocusedEl.focus();
     }
 
     toggleBtn.addEventListener("click", function(e){
         e.stopPropagation();
         box.classList.contains("mai-open") ? closeChat() : openChat();
     });
+    closeBtn.addEventListener("click", function(e){ e.stopPropagation(); closeChat(); });
 
-    // Click anywhere outside the chat panel (and outside the launcher
-    // button) closes the chat automatically. Clicks inside the panel
-    // never close it.
-    //
-    // We track where the *gesture* (mousedown/touchstart) began, not just
-    // where the eventual "click" lands. On mobile, tapping a button while
-    // the keyboard is open often triggers a keyboard-dismiss + viewport
-    // resize in the same instant — the panel can shift underneath your
-    // finger between touch-down and touch-up, so the browser's synthesized
-    // click can end up targeting something outside the panel even though
-    // you tapped a button inside it (e.g. Send). Recording the gesture's
-    // start prevents that from ever closing the chat by mistake.
-    var maiGestureStartedInBox = false;
-    box.addEventListener("mousedown", function(){ maiGestureStartedInBox = true; });
-    box.addEventListener("touchstart", function(){ maiGestureStartedInBox = true; }, { passive: true });
+    // Close when clicking outside the panel. We remember where the gesture
+    // *started* so a mobile keyboard closing mid-tap never closes the chat.
+    var gestureStartedInBox = false;
+    box.addEventListener("mousedown", function(){ gestureStartedInBox = true; });
+    box.addEventListener("touchstart", function(){ gestureStartedInBox = true; }, { passive: true });
 
     document.addEventListener("click", function(e){
         if(!box.classList.contains("mai-open")) return;
-        if(maiGestureStartedInBox){ maiGestureStartedInBox = false; return; }
+        if(gestureStartedInBox){ gestureStartedInBox = false; return; }
         if(box.contains(e.target)) return;
         closeChat();
     });
@@ -1098,7 +1113,7 @@
         menuBtn.setAttribute("aria-expanded", menu.classList.contains("mai-open"));
     });
     document.addEventListener("click", function(e){
-        if(!menu.contains(e.target) && e.target !== menuBtn) menu.classList.remove("mai-open");
+        if(!menu.contains(e.target) && !menuBtn.contains(e.target)) menu.classList.remove("mai-open");
     });
     clearChatBtn.addEventListener("click", function(){
         menu.classList.remove("mai-open");
@@ -1108,14 +1123,16 @@
         renderWelcome();
     });
 
-    whatsappBtn.addEventListener("click", function(){
+    function openWhatsapp(){
         window.open("https://wa.me/" + WHATSAPP_NUMBER, "_blank", "noopener");
-    });
+    }
+    whatsappBtn.addEventListener("click", openWhatsapp);
+    menuWhatsapp.addEventListener("click", function(){ menu.classList.remove("mai-open"); openWhatsapp(); });
 
     /* ======================================================================
-       TEASER BUBBLE
+       TEASER
        ====================================================================== */
-    function showTeaser(){ if(!state.hasOpenedBefore) teaser.classList.add("mai-show"); }
+    function showTeaser(){ if(!state.hasOpenedBefore && !isMobile()) teaser.classList.add("mai-show"); }
     function hideTeaser(){
         teaser.classList.remove("mai-show");
         if(state.teaserTimer){ clearTimeout(state.teaserTimer); state.teaserTimer = null; }
@@ -1131,16 +1148,17 @@
         input.style.height = "auto";
         input.style.height = Math.min(input.scrollHeight, 116) + "px";
     }
-    input.addEventListener("input", function(){ refreshSendIcon(); autoResizeInput(); });
+    input.addEventListener("input", function(){ refreshSendState(); autoResizeInput(); });
     input.addEventListener("keydown", function(e){
-        // isComposing guards against sending mid-keystroke while an IME
-        // (Chinese/Japanese/Korean input, etc.) is still composing the word.
-        if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); sendMessage(); }
+        // On mobile, Enter inserts a new line; the Send button sends.
+        if(e.key === "Enter" && !e.shiftKey && !e.isComposing && !isMobile()){
+            e.preventDefault(); sendMessage();
+        }
     });
     sendBtn.addEventListener("click", sendMessage);
 
     /* ======================================================================
-       OFFLINE / ONLINE DETECTION
+       OFFLINE / ONLINE
        ====================================================================== */
     function refreshConnectionBanner(){
         offlineBanner.classList.toggle("mai-show", !navigator.onLine);
@@ -1149,43 +1167,29 @@
     window.addEventListener("offline", function(){ refreshConnectionBanner(); setStatus(false); });
 
     /* ======================================================================
-       MOBILE KEYBOARD HANDLING (visualViewport keeps the input above the
-       on-screen keyboard instead of letting it get covered)
+       MOBILE KEYBOARD — keep the composer above the on-screen keyboard
        ====================================================================== */
     if(window.visualViewport){
-        window.visualViewport.addEventListener("resize", function(){
-            if(!isMobile() || !box.classList.contains("mai-open")){
-                resetMobileBoxSizing();
-                return;
-            }
+        var onViewport = function(){
+            if(!isMobile() || !box.classList.contains("mai-open")){ resetMobileBoxSizing(); return; }
             var vv = window.visualViewport;
-            // Shrink/reposition the panel to match the visible area so the
-            // input row stays above the on-screen keyboard instead of
-            // being covered by it.
             box.style.top = vv.offsetTop + "px";
             box.style.height = vv.height + "px";
-            scrollToBottom(false);
-        });
+            if(document.activeElement === input) scrollToBottom(false);
+        };
+        window.visualViewport.addEventListener("resize", onViewport);
+        window.visualViewport.addEventListener("scroll", onViewport);
     }
-
-    // Safety net: if the viewport crosses back over the mobile breakpoint
-    // (e.g. rotating a tablet, or resizing a desktop browser window) while
-    // stale inline sizing is still applied, clear it so the CSS takes over.
-    window.addEventListener("resize", function(){
-        if(!isMobile()) resetMobileBoxSizing();
-    });
+    window.addEventListener("resize", function(){ if(!isMobile()) resetMobileBoxSizing(); });
 
     /* ======================================================================
        INIT
        ====================================================================== */
     function init(){
-        // Wire the single logo constant into every spot that needs it.
-        document.getElementById("mai-toggle-logo").src = LOGO_URL;
-        document.getElementById("mai-header-logo").src = LOGO_URL;
-        watermark.style.backgroundImage = "url('" + LOGO_URL + "')";
-
+        document.getElementById("mai-toggle-logo").src = LOGO_MARK_URL;
+        document.getElementById("mai-header-logo").src = LOGO_MARK_URL;
         refreshConnectionBanner();
-        refreshSendIcon();
+        refreshSendState();
         checkSystemStatus();
         setInterval(checkSystemStatus, STATUS_CHECK_INTERVAL);
     }
