@@ -344,6 +344,62 @@
 .mai-ghost svg{ width: 19px; height: 19px; }
 .mai-footnote{ margin-top: 7px; text-align: center; font-size: 10.5px; color: var(--mai-muted); letter-spacing: .2px; }
 
+#mai-close{ display: none; }
+
+/* ---- CONTACT CARD (before closing) ---- */
+#mai-lead{
+  position: absolute; inset: 0; z-index: 30;
+  display: none; align-items: flex-end;
+  background: rgba(27, 23, 64, .48);
+}
+#mai-lead.mai-show{ display: flex; animation: mai-fade .18s ease-out; }
+@keyframes mai-fade{ from{ opacity: 0; } to{ opacity: 1; } }
+.mai-lead-sheet{
+  position: relative; width: 100%; max-height: 100%; overflow-y: auto;
+  background: var(--mai-surface); border-radius: 18px 18px 0 0;
+  padding: 20px 20px 16px; box-shadow: 0 -12px 40px rgba(18,14,52,.22);
+  animation: mai-sheet-in .26s var(--mai-ease);
+}
+@keyframes mai-sheet-in{ from{ transform: translateY(28px); opacity: .4; } to{ transform: none; opacity: 1; } }
+.mai-lead-sheet::before{ content: ""; position: absolute; top: 0; inset-inline: 0; height: 3px; border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, var(--mai-primary), var(--mai-primary-2) 60%, var(--mai-accent)); }
+.mai-lead-x{ position: absolute; top: 12px; inset-inline-end: 12px; width: 30px; height: 30px; border-radius: 50%;
+  border: none; background: var(--mai-canvas); color: var(--mai-text-2); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.mai-lead-x:hover{ background: var(--mai-line); }
+.mai-lead-x svg{ width: 15px; height: 15px; }
+.mai-lead-title{ margin: 0 0 4px; padding-inline-end: 36px; font-size: 17px; font-weight: 700; color: var(--mai-primary); }
+.mai-lead-sub{ margin: 0 0 14px; font-size: 13px; line-height: 1.65; color: var(--mai-text-2); }
+.mai-lead-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.mai-lead-grid .mai-wide{ grid-column: 1 / -1; }
+.mai-lead-field label{ display: block; margin-bottom: 3px; font-size: 12px; font-weight: 600; color: var(--mai-text-2); }
+.mai-lead-field label b{ color: var(--mai-danger); font-weight: 600; }
+.mai-lead-field input, .mai-lead-field textarea{
+  width: 100%; height: 40px; padding: 0 12px; border: 1.5px solid var(--mai-line); border-radius: 10px;
+  background: #fff; color: var(--mai-text); font-size: 14px; outline: none; transition: border-color .15s;
+}
+.mai-lead-field textarea{ height: 58px; padding: 8px 12px; resize: none; line-height: 1.5; }
+.mai-lead-field input:focus, .mai-lead-field textarea:focus{ border-color: var(--mai-primary-2); }
+.mai-lead-field input.mai-invalid{ border-color: var(--mai-danger); }
+.mai-lead-field input[type=tel], .mai-lead-field input[type=email]{ direction: ltr; text-align: start; }
+[dir=rtl] .mai-lead-field input[type=tel], [dir=rtl] .mai-lead-field input[type=email]{ text-align: right; }
+.mai-lead-err{ min-height: 18px; margin: 6px 0 2px; font-size: 12px; color: var(--mai-danger); }
+.mai-lead-actions{ display: flex; gap: 8px; align-items: center; }
+.mai-lead-send{ flex: 1; height: 42px; border: none; border-radius: 11px; background: var(--mai-primary); color: #fff;
+  font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s; }
+.mai-lead-send:hover{ background: var(--mai-primary-dark); }
+.mai-lead-send:disabled{ opacity: .6; cursor: default; }
+.mai-lead-later{ height: 42px; padding: 0 14px; border: 1.5px solid var(--mai-line); border-radius: 11px; background: #fff;
+  color: var(--mai-text-2); font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.mai-lead-later:hover{ border-color: var(--mai-text-2); }
+.mai-lead-or{ display: flex; align-items: center; gap: 10px; margin: 14px 0 9px; font-size: 11.5px; color: var(--mai-muted); }
+.mai-lead-or::before, .mai-lead-or::after{ content: ""; flex: 1; height: 1px; background: var(--mai-line); }
+.mai-lead-contacts{ display: grid; gap: 6px; }
+.mai-lead-contact{ display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--mai-canvas); font-size: 12.5px; color: var(--mai-text); }
+.mai-lead-contact .mai-lc-label{ min-width: 58px; font-weight: 600; color: var(--mai-primary); }
+.mai-lead-contact .mai-lc-vals{ display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.mai-lead-contact a{ color: var(--mai-text); text-decoration: none; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.mai-lead-contact a:hover{ color: var(--mai-primary-2); text-decoration: underline; }
+
 /* ---- MOBILE ---- */
 @media (max-width: 640px){
   #mai-box{ right: 0; left: 0; top: 0; bottom: 0; width: 100%; height: 100%; max-height: none; border-radius: 0; }
@@ -353,6 +409,10 @@
   .mai-msg{ max-width: 86%; }
   #mai-toggle{ right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
   #mai-teaser{ display: none !important; }
+  #mai-close{ display: flex; }
+  #mai-subtitle-text, .mai-subtitle .mai-sep{ display: none; }
+  .mai-lead-sheet{ padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .mai-lead-field input, .mai-lead-field textarea{ font-size: 16px; }
 }
 </style>
 
@@ -394,6 +454,9 @@
           </button>
         </div>
       </div>
+      <button class="mai-header-btn" id="mai-close" aria-label="Close chat" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
     </div>
 
     <div id="mai-offline-banner" role="status">
@@ -436,6 +499,34 @@
       </div>
       <div class="mai-footnote" id="mai-footnote">Powered by Milestones Group</div>
     </div>
+
+    <div id="mai-lead" role="dialog" aria-modal="true" aria-labelledby="mai-lead-title">
+      <form class="mai-lead-sheet" id="mai-lead-form" novalidate>
+        <button type="button" class="mai-lead-x" id="mai-lead-x" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <h3 class="mai-lead-title" id="mai-lead-title"></h3>
+        <p class="mai-lead-sub" id="mai-lead-sub"></p>
+        <div class="mai-lead-grid">
+          <div class="mai-lead-field"><label for="mai-lead-name"><span data-t="name"></span> <b>*</b></label><input id="mai-lead-name" type="text" autocomplete="name" maxlength="80"></div>
+          <div class="mai-lead-field"><label for="mai-lead-phone"><span data-t="phone"></span> <b>*</b></label><input id="mai-lead-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></div>
+          <div class="mai-lead-field"><label for="mai-lead-company" data-t="company"></label><input id="mai-lead-company" type="text" autocomplete="organization" maxlength="120"></div>
+          <div class="mai-lead-field"><label for="mai-lead-email" data-t="email"></label><input id="mai-lead-email" type="email" autocomplete="email" maxlength="120"></div>
+          <div class="mai-lead-field mai-wide"><label for="mai-lead-note" data-t="note"></label><textarea id="mai-lead-note" maxlength="300" dir="auto"></textarea></div>
+        </div>
+        <div class="mai-lead-err" id="mai-lead-err" role="alert"></div>
+        <div class="mai-lead-actions">
+          <button type="submit" class="mai-lead-send" id="mai-lead-send"></button>
+          <button type="button" class="mai-lead-later" id="mai-lead-later"></button>
+        </div>
+        <div class="mai-lead-or" id="mai-lead-or"></div>
+        <div class="mai-lead-contacts">
+          <div class="mai-lead-contact"><span class="mai-lc-label" data-t="egypt"></span><span class="mai-lc-vals"><a href="tel:+201288818012">+20 128 881 8012</a><a href="tel:+2226905852">+2 22 6905 852</a></span></div>
+          <div class="mai-lead-contact"><span class="mai-lc-label" data-t="uae"></span><span class="mai-lc-vals"><a href="tel:+97142979745">+971 4 2979 745</a></span></div>
+          <div class="mai-lead-contact"><span class="mai-lc-label" data-t="mail"></span><span class="mai-lc-vals"><a href="mailto:info@milestones-tech.com">info@milestones-tech.com</a></span></div>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -457,6 +548,7 @@ var LOAD_FONT             = true;                  // loads IBM Plex Sans Arabic
 var SESSION_KEY = "mai_session_id";
 var HISTORY_KEY = "mai_chat_history";
 var LANG_KEY    = "mai_language";
+var LEAD_KEY    = "mai_lead";       // contact card state for the current session
 
 /* ---- TEXTS ---- */
 var I18N = {
@@ -482,7 +574,15 @@ var I18N = {
     micError: "Voice messages are not available on this device. Please type your message instead.",
     pickLangFirst: "Please select a language first. · يرجى اختيار اللغة أولاً.",
     teaser: "Need assistance? Chat with Milo",
-    chosen: "English"
+    chosen: "English",
+    leadTitle: "Before you go",
+    leadSub: "Leave your details and one of our sales consultants will contact you with the right solution and a quotation.",
+    leadName: "Full name", leadPhone: "Mobile number", leadCompany: "Company", leadEmail: "Email", leadNote: "What do you need? (optional)",
+    leadSend: "Send my details", leadSending: "Sending…", leadLater: "Not now",
+    leadOr: "Or contact our sales team directly", leadEgypt: "Egypt", leadUae: "UAE", leadMail: "Email",
+    leadErrName: "Please enter your name.", leadErrPhone: "Please enter a valid mobile number.", leadErrEmail: "Please check the email address.",
+    leadErrSend: "Your details could not be sent. Please try again or call us on the numbers below.",
+    leadThanks: "Thank you, we have received your details. Our sales team will contact you shortly."
   },
   ar: {
     placeholder: "اكتب رسالتك…",
@@ -506,7 +606,15 @@ var I18N = {
     micError: "الرسائل الصوتية غير متاحة على هذا الجهاز. يرجى كتابة رسالتك.",
     pickLangFirst: "يرجى اختيار اللغة أولاً. · Please select a language first.",
     teaser: "هل تحتاج إلى مساعدة؟ تحدث مع ميلو",
-    chosen: "العربية"
+    chosen: "العربية",
+    leadTitle: "قبل أن تغادر",
+    leadSub: "اترك بياناتك وسيتواصل معك أحد مستشاري المبيعات لترشيح الحل المناسب وتقديم عرض سعر.",
+    leadName: "الاسم", leadPhone: "رقم الموبايل", leadCompany: "الشركة", leadEmail: "البريد الإلكتروني", leadNote: "ما الذي تحتاجه؟ (اختياري)",
+    leadSend: "إرسال البيانات", leadSending: "جارٍ الإرسال…", leadLater: "ليس الآن",
+    leadOr: "أو تواصل مع فريق المبيعات مباشرة", leadEgypt: "مصر", leadUae: "الإمارات", leadMail: "البريد",
+    leadErrName: "يرجى كتابة الاسم.", leadErrPhone: "يرجى إدخال رقم موبايل صحيح.", leadErrEmail: "يرجى التأكد من البريد الإلكتروني.",
+    leadErrSend: "تعذّر إرسال البيانات. يرجى المحاولة مرة أخرى أو الاتصال بنا على الأرقام بالأسفل.",
+    leadThanks: "شكراً لك، تم استلام بياناتك بنجاح. سيتواصل معك فريق المبيعات في أقرب وقت."
   }
 };
 var LANG_QUESTION = "Welcome to Milestones Group.\nمرحباً بك في ميلستونز جروب.\n\nPlease select your preferred language.\nيرجى اختيار اللغة المفضلة.";
@@ -849,6 +957,7 @@ function sendToWebhook(payload, handle){
       try{ var obj = JSON.parse(raw); if(obj && typeof obj.reply === "string"){ replyText = obj.reply; transcript = String(obj.transcript || "").trim(); } }catch(e){}
       handle.transcriptEl.classList.remove("mai-pending");
       handle.transcriptEl.textContent = transcript || T().notHeard;
+      if(transcript) noteContactIn(transcript);
       saveHistoryEntry({ kind: "voice", type: "user", transcript: transcript, duration: payload.durationSec || 0,
                          bars: handle.bars || [], date: handle.date.toISOString() });
     }
@@ -869,6 +978,7 @@ function sendMessage(){
   if(!text) return;
   if(!state.language){ removeLanguagePicker(); setLanguage(hasArabic(text) ? "ar" : "en"); }
   var h = addMessage(text, "user");
+  noteContactIn(text);
   sendToWebhook({ type: "text", message: text }, h);
   input.value = ""; autoResizeInput(); refreshSendIcon();
 }
@@ -1006,6 +1116,87 @@ micBtn.addEventListener("click", startRecording);
 recSendBtn.addEventListener("click", function(){ stopRecording(true); });
 recCancelBtn.addEventListener("click", function(){ stopRecording(false); });
 
+/* ---- CONTACT CARD (asked once per session, when the visitor closes the chat) ---- */
+var leadBox = $("mai-lead"), leadForm = $("mai-lead-form"), leadErr = $("mai-lead-err"), leadSendBtn = $("mai-lead-send");
+var SALES_DIGITS = ["201288818012", "01288818012", "2226905852", "222690585", "22690585", "97142979745", "42979745"];
+function toLatinDigits(s){
+  return String(s || "").replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+                        .replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
+}
+function isSalesNumber(digits){ return SALES_DIGITS.some(function(n){ return digits.indexOf(n) !== -1 || n.indexOf(digits) !== -1; }); }
+function validPhone(p){ var d = toLatinDigits(p).replace(/\D/g, ""); return d.length >= 7 && d.length <= 15 && !isSalesNumber(d); }
+function loadLeadState(){
+  try{ var o = JSON.parse(localStorage.getItem(LEAD_KEY)) || {}; return o.sid === SESSION_ID ? o : { sid: SESSION_ID }; }
+  catch(e){ return { sid: SESSION_ID }; }
+}
+function saveLeadState(patch){
+  var o = loadLeadState(); for(var k in patch) o[k] = patch[k];
+  try{ localStorage.setItem(LEAD_KEY, JSON.stringify(o)); }catch(e){}
+}
+// The visitor typed (or said) a phone number or email themselves -> they already left their details.
+function noteContactIn(text){
+  var t = toLatinDigits(text);
+  var hasEmail = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t);
+  var hasPhone = (t.match(/\+?\d[\d\s\-().]{5,}\d/g) || []).some(function(m){ return validPhone(m); });
+  if(hasEmail || hasPhone) saveLeadState({ given: true });
+}
+function visitorHasWritten(){ return loadHistory().some(function(e){ return e.type === "user"; }); }
+function shouldAskForContact(){
+  var st = loadLeadState();
+  return !st.given && !st.shown && visitorHasWritten() && navigator.onLine;
+}
+function leadOpen(){ return leadBox.classList.contains("mai-show"); }
+function fillLeadTexts(){
+  var t = T();
+  leadBox.setAttribute("dir", state.language === "ar" ? "rtl" : "ltr");
+  leadBox.setAttribute("lang", state.language === "ar" ? "ar" : "en");
+  $("mai-lead-title").textContent = t.leadTitle; $("mai-lead-sub").textContent = t.leadSub;
+  var map = { name: t.leadName, phone: t.leadPhone, company: t.leadCompany, email: t.leadEmail, note: t.leadNote, egypt: t.leadEgypt, uae: t.leadUae, mail: t.leadMail };
+  leadBox.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = map[el.getAttribute("data-t")] || ""; });
+  leadSendBtn.textContent = t.leadSend; $("mai-lead-later").textContent = t.leadLater; $("mai-lead-or").textContent = t.leadOr;
+  $("mai-lead-x").setAttribute("aria-label", t.leadLater);
+}
+function showLeadCard(){
+  if(rec.active) stopRecording(false);
+  menu.classList.remove("mai-open");
+  saveLeadState({ shown: true });
+  fillLeadTexts(); leadErr.textContent = "";
+  leadBox.classList.add("mai-show");
+  if(!isMobile()) setTimeout(function(){ $("mai-lead-name").focus(); }, 60);
+}
+function hideLeadCard(){ leadBox.classList.remove("mai-show"); }
+// Every user-initiated close goes through here.
+function requestClose(){
+  if(leadOpen()){ hideLeadCard(); closeChat(); return; }
+  if(shouldAskForContact()){ showLeadCard(); return; }
+  closeChat();
+}
+$("mai-lead-x").addEventListener("click", function(){ hideLeadCard(); closeChat(); });
+$("mai-lead-later").addEventListener("click", function(){ hideLeadCard(); closeChat(); });
+leadForm.addEventListener("input", function(e){ if(e.target.classList) e.target.classList.remove("mai-invalid"); leadErr.textContent = ""; });
+leadForm.addEventListener("submit", function(e){
+  e.preventDefault();
+  var t = T(), nameEl = $("mai-lead-name"), phoneEl = $("mai-lead-phone"), emailEl = $("mai-lead-email");
+  var name = nameEl.value.trim(), phone = toLatinDigits(phoneEl.value.trim()), email = emailEl.value.trim();
+  var company = $("mai-lead-company").value.trim(), note = $("mai-lead-note").value.trim();
+  if(name.length < 2){ nameEl.classList.add("mai-invalid"); leadErr.textContent = t.leadErrName; nameEl.focus(); return; }
+  if(!validPhone(phone)){ phoneEl.classList.add("mai-invalid"); leadErr.textContent = t.leadErrPhone; phoneEl.focus(); return; }
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ emailEl.classList.add("mai-invalid"); leadErr.textContent = t.leadErrEmail; emailEl.focus(); return; }
+  leadSendBtn.disabled = true; leadSendBtn.textContent = t.leadSending;
+  fetch(WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+    type: "lead", name: name, phone: phone, email: email, company: company, note: note,
+    sessionId: SESSION_ID, language: state.language || (hasArabic(name + note) ? "ar" : "en")
+  }) })
+  .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
+  .then(function(reply){
+    saveLeadState({ given: true });
+    hideLeadCard(); leadForm.reset();
+    addMessage(String(reply || "").trim() || t.leadThanks, "bot");
+  })
+  .catch(function(err){ console.error("Milo contact form error:", err); leadErr.textContent = t.leadErrSend; })
+  .finally(function(){ leadSendBtn.disabled = false; leadSendBtn.textContent = T().leadSend; });
+});
+
 /* ---- OPEN / CLOSE ---- */
 function renderWelcome(){
   var history = loadHistory();
@@ -1035,10 +1226,10 @@ function closeChat(){
   box.classList.remove("mai-open"); box.setAttribute("aria-hidden", "true");
   toggleBtn.setAttribute("aria-expanded", "false");
   document.documentElement.style.overflow = ""; document.body.style.overflow = "";
-  menu.classList.remove("mai-open"); resetMobileBoxSizing();
+  menu.classList.remove("mai-open"); hideLeadCard(); resetMobileBoxSizing();
   if(state.lastFocusedEl) state.lastFocusedEl.focus();
 }
-toggleBtn.addEventListener("click", function(e){ e.stopPropagation(); box.classList.contains("mai-open") ? closeChat() : openChat(); });
+toggleBtn.addEventListener("click", function(e){ e.stopPropagation(); box.classList.contains("mai-open") ? requestClose() : openChat(); });
 
 // Click outside closes the panel; gestures that start inside it never do (mobile keyboard shifts).
 var gestureInBox = false;
@@ -1048,13 +1239,13 @@ document.addEventListener("click", function(e){
   if(!box.classList.contains("mai-open")) return;
   if(gestureInBox){ gestureInBox = false; return; }
   if(box.contains(e.target) || rec.active) return;
-  closeChat();
+  requestClose();
 });
 document.addEventListener("keydown", function(e){
   if(e.key !== "Escape") return;
   if(rec.active){ stopRecording(false); return; }
   if(menu.classList.contains("mai-open")) menu.classList.remove("mai-open");
-  else if(box.classList.contains("mai-open")) closeChat();
+  else if(box.classList.contains("mai-open")) requestClose();
 });
 
 /* ---- MENU ---- */
@@ -1071,6 +1262,7 @@ clearChatBtn.addEventListener("click", function(){
   clearHistory(); renderWelcome(); refreshSendIcon();
 });
 changeLangBtn.addEventListener("click", function(){ menu.classList.remove("mai-open"); renderLanguagePicker(); });
+$("mai-close").addEventListener("click", function(e){ e.stopPropagation(); requestClose(); });
 whatsappBtn.addEventListener("click", function(){ window.open("https://wa.me/" + WHATSAPP_NUMBER, "_blank", "noopener"); });
 
 /* ---- TEASER ---- */
