@@ -589,8 +589,8 @@ var I18N = {
     offline: "You are offline. Your messages will be sent once the connection is restored.",
     clear: "Clear conversation",
     changeLang: "Change language · تغيير اللغة",
-    welcome: "Welcome to Milestones Group. I am Milo, your virtual assistant.\nHow may I help you today? You can type your question or send a voice message using the microphone button.",
-    welcomeNoMic: "Welcome to Milestones Group. I am Milo, your virtual assistant.\nHow may I help you today?",
+    welcome: "Welcome to Milestones Group. I am Milo, your virtual sales assistant.\nHow may I help you today?",
+    welcomeNoMic: "Welcome to Milestones Group. I am Milo, your virtual sales assistant.\nHow may I help you today?",
     today: "Today", yesterday: "Yesterday",
     voiceMessage: "Voice message",
     transcribing: "Transcribing…",
@@ -632,8 +632,8 @@ var I18N = {
     offline: "أنت غير متصل بالإنترنت. سيتم إرسال رسائلك عند عودة الاتصال.",
     clear: "مسح المحادثة",
     changeLang: "تغيير اللغة · Change language",
-    welcome: "مرحباً بك في ميلستونز جروب. أنا ميلو، المساعد الافتراضي.\nكيف يمكنني مساعدتك اليوم؟ يمكنك كتابة سؤالك أو إرسال رسالة صوتية من خلال زر الميكروفون.",
-    welcomeNoMic: "مرحباً بك في ميلستونز جروب. أنا ميلو، المساعد الافتراضي.\nكيف يمكنني مساعدتك اليوم؟",
+    welcome: "مرحباً بك في ميلستونز جروب. أنا ميلو، مساعدك الافتراضي لخدمة المبيعات.\nكيف يمكنني مساعدتك اليوم؟",
+    welcomeNoMic: "مرحباً بك في ميلستونز جروب. أنا ميلو، مساعدك الافتراضي لخدمة المبيعات.\nكيف يمكنني مساعدتك اليوم؟",
     today: "اليوم", yesterday: "أمس",
     voiceMessage: "رسالة صوتية",
     transcribing: "جارٍ تحويل الصوت إلى نص…",
@@ -1002,7 +1002,7 @@ function sendToWebhook(payload, handle){
   setSending(true); if(state.mode !== "human") showTyping();
   payload.sessionId = SESSION_ID;
   payload.language = state.language || "";
-  payload.v = 2;
+  payload.v = 2; state.wrote = true;
 
   fetch(WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
   .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
@@ -1200,7 +1200,7 @@ function noteContactIn(text){
   var hasPhone = (t.match(/\+?\d[\d\s\-().]{5,}\d/g) || []).some(function(m){ return validPhone(m); });
   if(hasEmail || hasPhone) saveLeadState({ given: true });
 }
-function visitorHasWritten(){ return loadHistory().some(function(e){ return e.type === "user"; }); }
+function visitorHasWritten(){ return !!state.wrote || loadHistory().some(function(e){ return e.type === "user"; }); }
 function shouldAskForContact(){
   var st = loadLeadState();
   return !st.given && !st.shown && visitorHasWritten() && navigator.onLine;
@@ -1298,7 +1298,7 @@ function setMode(mode, agent){
 function scheduleLivePoll(){
   clearTimeout(live.timer);
   var open = box.classList.contains("mai-open") && !document.hidden;
-  var delay = state.mode !== "ai" ? (open ? 3000 : 10000) : (open && visitorHasWritten() ? 20000 : 0);
+  var delay = state.mode !== "ai" ? (open ? 3000 : 10000) : (open && visitorHasWritten() ? 10000 : 0);
   if(delay) live.timer = setTimeout(pollLive, delay);
 }
 function addAgentMessage(content, agent, opts){
