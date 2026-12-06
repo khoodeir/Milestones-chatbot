@@ -346,6 +346,26 @@
 
 #mai-close{ display: none; }
 
+/* ---- TEAM MEMBER IN THE CHAT ---- */
+#mai-live-banner{
+  display: none; align-items: center; gap: 8px;
+  padding: 8px 16px; background: #EEF7D2; color: #4C5710;
+  font-size: 12.5px; line-height: 1.5; border-bottom: 1px solid #DDE9B0; flex-shrink: 0;
+}
+#mai-live-banner.mai-show{ display: flex; }
+#mai-live-banner.mai-wait{ background: #EFF4FE; color: #1F4E9E; border-color: #C9DAF6; }
+.mai-live-dot{ width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; animation: mai-blink 1.4s ease-in-out infinite; }
+@keyframes mai-blink{ 50%{ opacity: .3; } }
+#mai-live-text{ unicode-bidi: plaintext; }
+.mai-agent{ background: #F4F9E3; color: var(--mai-text); border: 1px solid #DDE9B0; border-bottom-left-radius: 5px; }
+.mai-agent-name{ font-size: 11.5px; font-weight: 600; color: #5E6B12; margin-bottom: 3px; unicode-bidi: plaintext; }
+.mai-avatar-agent{ width: 28px; height: 28px; border-radius: 50%; background: var(--mai-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 600; flex: none; }
+.mai-note{ align-self: center; margin: 6px auto 12px; max-width: 88%; text-align: center; font-size: 12px; line-height: 1.55; color: var(--mai-text-2); background: rgba(255,255,255,.94); border: 1px solid var(--mai-line); padding: 5px 12px; border-radius: 12px; unicode-bidi: plaintext; }
+.mai-fill-btn{ display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; height: 34px; padding: 0 14px; border-radius: 17px; border: 1.5px solid var(--mai-primary); background: #fff; color: var(--mai-primary); font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+.mai-fill-btn:hover{ background: var(--mai-primary); color: #fff; }
+.mai-fill-btn[disabled]{ border-color: #BFE6CF; color: #1F9D57; background: #fff; cursor: default; }
+.mai-fill-btn svg{ width: 15px; height: 15px; flex: none; }
+
 /* ---- CONTACT CARD (before closing) ---- */
 #mai-lead{
   position: absolute; inset: 0; z-index: 30;
@@ -448,6 +468,10 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             <span id="mai-change-lang-label">Change language · تغيير اللغة</span>
           </button>
+          <button class="mai-menu-item" id="mai-talk-team" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>
+            <span id="mai-talk-team-label">Talk to our customer service team</span>
+          </button>
           <button class="mai-menu-item mai-danger" id="mai-clear-chat" role="menuitem">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
             <span id="mai-clear-label">Clear conversation</span>
@@ -458,6 +482,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
     </div>
+
+    <div id="mai-live-banner" role="status"><span class="mai-live-dot"></span><span id="mai-live-text"></span></div>
 
     <div id="mai-offline-banner" role="status">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
@@ -536,6 +562,7 @@
 
 /* ---- CONFIGURATION ---- */
 var WEBHOOK               = "https://students.milestones-tech.com/webhook/Milestones_ChatBot_v2";
+var LIVE_URL              = "https://students.milestones-tech.com/webhook/milo-live"; // team member replies
 var WHATSAPP_NUMBER       = "201288818012";        // international format, digits only
 var LOGO_URL              = "milestones_group_logo.png"; // launcher, header, avatar and chat background
 var MAX_HISTORY           = 60;
@@ -548,7 +575,8 @@ var LOAD_FONT             = true;                  // loads IBM Plex Sans Arabic
 var SESSION_KEY = "mai_session_id";
 var HISTORY_KEY = "mai_chat_history";
 var LANG_KEY    = "mai_language";
-var LEAD_KEY    = "mai_lead";       // contact card state for the current session
+var LEAD_KEY    = "mai_lead";
+var LIVE_KEY    = "mai_live";       // team member state for the current session       // contact card state for the current session
 
 /* ---- TEXTS ---- */
 var I18N = {
@@ -582,7 +610,18 @@ var I18N = {
     leadOr: "Or contact our sales team directly", leadEgypt: "Egypt", leadUae: "UAE", leadMail: "Email",
     leadErrName: "Please enter your name.", leadErrPhone: "Please enter a valid mobile number.", leadErrEmail: "Please check the email address.",
     leadErrSend: "Your details could not be sent. Please try again or call us on the numbers below.",
-    leadThanks: "Thank you, we have received your details. Our sales team will contact you shortly."
+    leadThanks: "Thank you, we have received your details. Our sales team will contact you shortly.",
+    talkTeam: "Talk to our customer service team",
+    teamNotified: "We have notified our customer service team. A team member will join this chat as soon as possible during working hours. Meanwhile, I am here to help.",
+    alreadyTeam: "A member of our customer service team is already with you in this chat.",
+    requestFailed: "We could not reach the team right now. Please call us on +20 128 881 8012 or try again in a moment.",
+    waitBanner: "Waiting for a customer service team member to join…",
+    humanBanner: "You are now chatting with {name} from our customer service team.",
+    joined: "{name} from our customer service team has joined the chat.",
+    left: "{name} has left the chat. Milo is back to help you.",
+    teamName: "Customer service", teamFallback: "Our team",
+    fillDetails: "Fill in my details", detailsSent: "Details sent",
+    formTitle: "Your contact details", formSub: "Leave your details and our sales team will contact you shortly."
   },
   ar: {
     placeholder: "اكتب رسالتك…",
@@ -614,7 +653,18 @@ var I18N = {
     leadOr: "أو تواصل مع فريق المبيعات مباشرة", leadEgypt: "مصر", leadUae: "الإمارات", leadMail: "البريد",
     leadErrName: "يرجى كتابة الاسم.", leadErrPhone: "يرجى إدخال رقم موبايل صحيح.", leadErrEmail: "يرجى التأكد من البريد الإلكتروني.",
     leadErrSend: "تعذّر إرسال البيانات. يرجى المحاولة مرة أخرى أو الاتصال بنا على الأرقام بالأسفل.",
-    leadThanks: "شكراً لك، تم استلام بياناتك بنجاح. سيتواصل معك فريق المبيعات في أقرب وقت."
+    leadThanks: "شكراً لك، تم استلام بياناتك بنجاح. سيتواصل معك فريق المبيعات في أقرب وقت.",
+    talkTeam: "تحدث مع فريق خدمة العملاء",
+    teamNotified: "تم إبلاغ فريق خدمة العملاء، وسينضم إليك أحد أعضاء الفريق في هذه المحادثة في أقرب وقت خلال مواعيد العمل. وحتى ذلك الحين أنا معك للمساعدة.",
+    alreadyTeam: "أحد أعضاء فريق خدمة العملاء موجود معك بالفعل في المحادثة.",
+    requestFailed: "تعذّر الوصول إلى الفريق الآن. يرجى الاتصال بنا على ‎+20 128 881 8012 أو المحاولة بعد قليل.",
+    waitBanner: "في انتظار انضمام أحد أعضاء فريق خدمة العملاء…",
+    humanBanner: "أنت الآن تتحدث مع {name} من فريق خدمة العملاء.",
+    joined: "انضم {name} من فريق خدمة العملاء إلى المحادثة.",
+    left: "غادر {name} المحادثة، وعاد ميلو لمساعدتك.",
+    teamName: "خدمة العملاء", teamFallback: "فريقنا",
+    fillDetails: "ملء البيانات", detailsSent: "تم إرسال البيانات",
+    formTitle: "بيانات التواصل", formSub: "اترك بياناتك وسيتواصل معك فريق المبيعات في أقرب وقت."
   }
 };
 var LANG_QUESTION = "Welcome to Milestones Group.\nمرحباً بك في ميلستونز جروب.\n\nPlease select your preferred language.\nيرجى اختيار اللغة المفضلة.";
@@ -622,6 +672,7 @@ var LANG_QUESTION = "Welcome to Milestones Group.\nمرحباً بك في ميل
 var ICON_PLAY  = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>';
 var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
 var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+var ICON_FORM  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 var ICON_SEND  = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>';
 
 /* ---- DOM ---- */
@@ -640,7 +691,8 @@ var recCancelBtn = $("mai-rec-cancel"), recSendBtn = $("mai-rec-send"), recTimeE
 var state = {
   hasOpenedBefore: false, isSending: false, isOnline: true, unreadCount: 0,
   lastFocusedEl: null, lastRenderedDay: null, teaserTimer: null,
-  language: loadLanguage(), langChoices: null
+  language: loadLanguage(), langChoices: null,
+  mode: "ai", agent: "", leadMode: "leaving"
 };
 var rec = { active: false, recorder: null, stream: null, chunks: [], startedAt: 0, timer: null, mime: "",
             audioCtx: null, analyser: null, raf: null, levels: [], peak: 0, lastSample: 0 };
@@ -716,6 +768,8 @@ function applyLanguage(){
   changeLangLabel.textContent = t.changeLang;
   subtitleEl.textContent = t.subtitle;
   footnoteEl.textContent = t.footnote;
+  $("mai-talk-team-label").textContent = t.talkTeam;
+  if(typeof refreshLiveBanner === "function") refreshLiveBanner();
   teaserText.textContent = state.language ? t.teaser : (browserPrefersArabic() ? I18N.ar.teaser : I18N.en.teaser);
   setStatus(state.isOnline);
 }
@@ -773,7 +827,8 @@ function maybeInsertDayDivider(date){
 function lastMessageSender(){
   var rows = messages.querySelectorAll(".mai-row");
   if(!rows.length) return null;
-  return rows[rows.length - 1].classList.contains("mai-row-user") ? "user" : "bot";
+  var last = rows[rows.length - 1];
+  return last.classList.contains("mai-row-user") ? "user" : (last.classList.contains("mai-row-agent") ? "agent" : "bot");
 }
 function renderPlain(el, content){
   el.className = "mai-msg-text";
@@ -826,9 +881,10 @@ function addMessage(content, type, opts){
   h.bubble.appendChild(textDiv);
   h.bubble.appendChild(h.meta);
   h.textDiv = textDiv;
+  if(type === "bot" && opts.actions && opts.actions.indexOf("contact_form") !== -1) addFillButton(h);
   messages.appendChild(h.row);
   scrollToBottom(true);
-  if(!opts.skipSave) saveHistoryEntry({ kind: "text", content: content, type: type, date: h.date.toISOString() });
+  if(!opts.skipSave) saveHistoryEntry({ kind: "text", content: content, type: type, date: h.date.toISOString(), actions: opts.actions || [] });
   return h;
 }
 
@@ -943,26 +999,30 @@ function refreshSendIcon(){
 
 function sendToWebhook(payload, handle){
   if(!navigator.onLine){ markFailed(handle, function(){ sendToWebhook(payload, handle); }); return; }
-  setSending(true); showTyping();
+  setSending(true); if(state.mode !== "human") showTyping();
   payload.sessionId = SESSION_ID;
   payload.language = state.language || "";
+  payload.v = 2;
 
   fetch(WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
   .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
   .then(function(raw){
     hideTyping(); markDelivered(handle);
-    var replyText = raw;
+    var replyText = raw, transcript = "", data = null;
+    try{ var obj = JSON.parse(raw); if(obj && typeof obj.reply === "string") data = obj; }catch(e){}
+    if(data){ replyText = data.reply; transcript = String(data.transcript || "").trim(); }
     if(payload.type === "voice"){
-      var transcript = "";
-      try{ var obj = JSON.parse(raw); if(obj && typeof obj.reply === "string"){ replyText = obj.reply; transcript = String(obj.transcript || "").trim(); } }catch(e){}
       handle.transcriptEl.classList.remove("mai-pending");
       handle.transcriptEl.textContent = transcript || T().notHeard;
       if(transcript) noteContactIn(transcript);
       saveHistoryEntry({ kind: "voice", type: "user", transcript: transcript, duration: payload.durationSec || 0,
                          bars: handle.bars || [], date: handle.date.toISOString() });
     }
-    addMessage(replyText || ".", "bot");
-    if(!box.classList.contains("mai-open")){ bumpUnread(); playNotifySound(); }
+    if(data && data.mode) setMode(data.mode, data.agent);
+    if(replyText || !data){
+      addMessage(replyText || ".", "bot", { actions: data && data.actions });
+      if(!box.classList.contains("mai-open")){ bumpUnread(); playNotifySound(); }
+    }
   })
   .catch(function(err){
     console.error("Milo chat error:", err);
@@ -1147,16 +1207,18 @@ function shouldAskForContact(){
 }
 function leadOpen(){ return leadBox.classList.contains("mai-show"); }
 function fillLeadTexts(){
-  var t = T();
+  var t = T(), formMode = state.leadMode === "form";
   leadBox.setAttribute("dir", state.language === "ar" ? "rtl" : "ltr");
   leadBox.setAttribute("lang", state.language === "ar" ? "ar" : "en");
-  $("mai-lead-title").textContent = t.leadTitle; $("mai-lead-sub").textContent = t.leadSub;
+  $("mai-lead-title").textContent = formMode ? t.formTitle : t.leadTitle;
+  $("mai-lead-sub").textContent = formMode ? t.formSub : t.leadSub;
   var map = { name: t.leadName, phone: t.leadPhone, company: t.leadCompany, email: t.leadEmail, note: t.leadNote, egypt: t.leadEgypt, uae: t.leadUae, mail: t.leadMail };
   leadBox.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = map[el.getAttribute("data-t")] || ""; });
   leadSendBtn.textContent = t.leadSend; $("mai-lead-later").textContent = t.leadLater; $("mai-lead-or").textContent = t.leadOr;
   $("mai-lead-x").setAttribute("aria-label", t.leadLater);
 }
-function showLeadCard(){
+function showLeadCard(mode){
+  state.leadMode = mode === "form" ? "form" : "leaving";
   if(rec.active) stopRecording(false);
   menu.classList.remove("mai-open");
   saveLeadState({ shown: true });
@@ -1171,8 +1233,9 @@ function requestClose(){
   if(shouldAskForContact()){ showLeadCard(); return; }
   closeChat();
 }
-$("mai-lead-x").addEventListener("click", function(){ hideLeadCard(); closeChat(); });
-$("mai-lead-later").addEventListener("click", function(){ hideLeadCard(); closeChat(); });
+function dismissLeadCard(){ var leaving = state.leadMode !== "form"; hideLeadCard(); if(leaving) closeChat(); }
+$("mai-lead-x").addEventListener("click", dismissLeadCard);
+$("mai-lead-later").addEventListener("click", dismissLeadCard);
 leadForm.addEventListener("input", function(e){ if(e.target.classList) e.target.classList.remove("mai-invalid"); leadErr.textContent = ""; });
 leadForm.addEventListener("submit", function(e){
   e.preventDefault();
@@ -1190,12 +1253,119 @@ leadForm.addEventListener("submit", function(e){
   .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
   .then(function(reply){
     saveLeadState({ given: true });
-    hideLeadCard(); leadForm.reset();
+    hideLeadCard(); leadForm.reset(); markFillButtonsDone();
     addMessage(String(reply || "").trim() || t.leadThanks, "bot");
   })
   .catch(function(err){ console.error("Milo contact form error:", err); leadErr.textContent = t.leadErrSend; })
   .finally(function(){ leadSendBtn.disabled = false; leadSendBtn.textContent = T().leadSend; });
 });
+
+/* ---- FILL-IN-MY-DETAILS BUTTON (when Milo asks for contact details) ---- */
+function addFillButton(h){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "mai-fill-btn";
+  var done = !!loadLeadState().given;
+  b.innerHTML = (done ? ICON_CHECK : ICON_FORM) + "<span></span>";
+  b.querySelector("span").textContent = done ? T().detailsSent : T().fillDetails;
+  b.disabled = done;
+  b.addEventListener("click", function(e){ e.stopPropagation(); if(!b.disabled) showLeadCard("form"); });
+  h.bubble.appendChild(b);
+}
+function markFillButtonsDone(){
+  messages.querySelectorAll(".mai-fill-btn").forEach(function(b){
+    b.disabled = true; b.innerHTML = ICON_CHECK + "<span></span>"; b.querySelector("span").textContent = T().detailsSent;
+  });
+}
+
+/* ---- TEAM MEMBER IN THE CHAT (a person from the team takes over, then hands back to Milo) ---- */
+var liveBanner = $("mai-live-banner"), liveText = $("mai-live-text");
+var live = { timer: null, busy: false, lastId: 0 };
+function loadLiveState(){ try{ var o = JSON.parse(localStorage.getItem(LIVE_KEY)) || {}; return o.sid === SESSION_ID ? o : { sid: SESSION_ID }; }catch(e){ return { sid: SESSION_ID }; } }
+function saveLiveState(){ try{ localStorage.setItem(LIVE_KEY, JSON.stringify({ sid: SESSION_ID, lastId: live.lastId, mode: state.mode, agent: state.agent })); }catch(e){} }
+function withName(text, name){ return String(text).replace("{name}", name || T().teamFallback); }
+function refreshLiveBanner(){
+  if(!liveBanner) return;
+  liveBanner.classList.toggle("mai-show", state.mode !== "ai");
+  liveBanner.classList.toggle("mai-wait", state.mode === "requested");
+  liveText.textContent = state.mode === "human" ? withName(T().humanBanner, state.agent) : (state.mode === "requested" ? T().waitBanner : "");
+}
+function setMode(mode, agent){
+  state.mode = (mode === "human" || mode === "requested") ? mode : "ai";
+  state.agent = state.mode === "human" ? String(agent || "") : "";
+  refreshLiveBanner(); saveLiveState(); scheduleLivePoll();
+}
+// Fast checks while a team member is (or is about to be) in the chat; a slow check while the chat is open otherwise.
+function scheduleLivePoll(){
+  clearTimeout(live.timer);
+  var open = box.classList.contains("mai-open") && !document.hidden;
+  var delay = state.mode !== "ai" ? (open ? 3000 : 10000) : (open && visitorHasWritten() ? 20000 : 0);
+  if(delay) live.timer = setTimeout(pollLive, delay);
+}
+function addAgentMessage(content, agent, opts){
+  opts = opts || {};
+  var afterAgent = lastMessageSender() === "agent";
+  var h = makeRow("bot", opts.date || new Date());
+  h.row.classList.add("mai-row-agent");
+  h.row.classList.toggle("mai-grouped", afterAgent);
+  var slot = h.row.querySelector(".mai-avatar, .mai-avatar-spacer"), mark = document.createElement("span");
+  if(afterAgent){ mark.className = "mai-avatar-spacer"; }
+  else { mark.className = "mai-avatar-agent"; mark.textContent = String(agent || "M").trim().charAt(0) || "M"; }
+  if(slot) slot.parentNode.replaceChild(mark, slot);
+  h.bubble.classList.remove("mai-bot"); h.bubble.classList.add("mai-agent");
+  var nm = document.createElement("div"); nm.className = "mai-agent-name"; nm.textContent = (agent || T().teamFallback) + " · " + T().teamName;
+  var tx = document.createElement("div"); tx.dir = "auto"; renderPlain(tx, content);
+  h.bubble.appendChild(nm); h.bubble.appendChild(tx); h.bubble.appendChild(h.meta);
+  messages.appendChild(h.row); scrollToBottom(true);
+  if(!opts.skipSave) saveHistoryEntry({ kind: "agent", content: content, agent: agent || "", type: "bot", date: h.date.toISOString(), mid: opts.mid || 0 });
+  return h;
+}
+function addNote(text, opts){
+  opts = opts || {};
+  var d = document.createElement("div"); d.className = "mai-note"; d.textContent = text;
+  messages.appendChild(d); scrollToBottom(true);
+  if(!opts.skipSave) saveHistoryEntry({ kind: "note", content: text, type: "note", date: new Date().toISOString(), mid: opts.mid || 0 });
+}
+function pollLive(){
+  if(live.busy || !navigator.onLine){ scheduleLivePoll(); return; }
+  live.busy = true;
+  fetch(LIVE_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "poll", sessionId: SESSION_ID, after_id: live.lastId }) })
+  .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+  .then(function(d){
+    var gotAgentText = false, shown = {};
+    loadHistory().forEach(function(e){ if(e.mid) shown[e.mid] = true; });
+    (d.messages || []).forEach(function(m){
+      if(m.id <= live.lastId || shown[m.id]) return;
+      if(m.role === "agent"){ addAgentMessage(m.content, m.agent || d.agent, { date: m.createdAt ? new Date(m.createdAt) : new Date(), mid: m.id }); gotAgentText = true; }
+      else if(m.role === "system"){
+        var p = String(m.content || "").split("|");
+        if(p[0] === "agent_joined") addNote(withName(T().joined, p[1]), { mid: m.id });
+        else if(p[0] === "agent_left") addNote(withName(T().left, p[1]), { mid: m.id });
+      }
+    });
+    if(Number(d.last_id) > live.lastId) live.lastId = Number(d.last_id);
+    if(gotAgentText && (!box.classList.contains("mai-open") || document.hidden)){ if(!box.classList.contains("mai-open")) bumpUnread(); playNotifySound(); }
+    live.busy = false;
+    setMode(d.mode, d.agent);
+  })
+  .catch(function(){ live.busy = false; scheduleLivePoll(); }); // a missed check is retried quietly
+}
+function requestTeamMember(){
+  menu.classList.remove("mai-open");
+  if(!state.language){ removeLanguagePicker(); setLanguage(browserPrefersArabic() ? "ar" : "en"); }
+  if(state.mode === "human"){ localBotNote(T().alreadyTeam); return; }
+  addMessage(T().teamNotified, "bot");
+  setMode("requested");
+  var lastUser = loadHistory().filter(function(e){ return e.type === "user"; }).pop();
+  fetch(LIVE_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "request", sessionId: SESSION_ID, language: state.language || "", source: "widget",
+      message: lastUser ? String(lastUser.content || lastUser.transcript || "") : "" }) })
+  .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+  .then(function(d){ if(d && d.mode === "human") setMode("human", d.agent); })
+  .catch(function(err){ console.error("Milo live chat:", err); addMessage(T().requestFailed, "bot"); setMode("ai"); });
+}
+$("mai-talk-team").addEventListener("click", requestTeamMember);
+document.addEventListener("visibilitychange", scheduleLivePoll);
 
 /* ---- OPEN / CLOSE ---- */
 function renderWelcome(){
@@ -1203,7 +1373,9 @@ function renderWelcome(){
   if(history.length){
     history.forEach(function(e){
       if(e.kind === "voice") addVoiceMessage({ date: new Date(e.date), duration: e.duration, bars: e.bars, transcript: e.transcript || T().notHeard });
-      else addMessage(e.content, e.type, { date: new Date(e.date), skipSave: true });
+      else if(e.kind === "agent") addAgentMessage(e.content, e.agent, { date: new Date(e.date), skipSave: true });
+      else if(e.kind === "note") addNote(e.content, { skipSave: true });
+      else addMessage(e.content, e.type, { date: new Date(e.date), skipSave: true, actions: e.actions });
     });
     return;
   }
@@ -1219,6 +1391,7 @@ function openChat(){
   if(isMobile()){ document.documentElement.style.overflow = "hidden"; document.body.style.overflow = "hidden"; }
   else input.focus();
   if(!state.hasOpenedBefore){ state.hasOpenedBefore = true; renderWelcome(); }
+  if(visitorHasWritten() || state.mode !== "ai") pollLive(); else scheduleLivePoll();
 }
 function closeChat(){
   if(rec.active) stopRecording(false);
@@ -1226,7 +1399,7 @@ function closeChat(){
   box.classList.remove("mai-open"); box.setAttribute("aria-hidden", "true");
   toggleBtn.setAttribute("aria-expanded", "false");
   document.documentElement.style.overflow = ""; document.body.style.overflow = "";
-  menu.classList.remove("mai-open"); hideLeadCard(); resetMobileBoxSizing();
+  menu.classList.remove("mai-open"); hideLeadCard(); resetMobileBoxSizing(); scheduleLivePoll();
   if(state.lastFocusedEl) state.lastFocusedEl.focus();
 }
 toggleBtn.addEventListener("click", function(e){ e.stopPropagation(); box.classList.contains("mai-open") ? requestClose() : openChat(); });
@@ -1259,7 +1432,7 @@ clearChatBtn.addEventListener("click", function(){
   if(rec.active) stopRecording(false);
   if(currentAudio) currentAudio.pause();
   messages.innerHTML = ""; state.lastRenderedDay = null; state.langChoices = null;
-  clearHistory(); renderWelcome(); refreshSendIcon();
+  clearHistory(); live.lastId = 0; setMode("ai"); renderWelcome(); refreshSendIcon();
 });
 changeLangBtn.addEventListener("click", function(){ menu.classList.remove("mai-open"); renderLanguagePicker(); });
 $("mai-close").addEventListener("click", function(e){ e.stopPropagation(); requestClose(); });
@@ -1293,6 +1466,7 @@ if(window.visualViewport){
 window.addEventListener("resize", function(){ if(!isMobile()) resetMobileBoxSizing(); });
 
 /* ---- INIT ---- */
+(function(){ var st = loadLiveState(); live.lastId = Number(st.lastId) || 0; state.mode = st.mode || "ai"; state.agent = st.agent || ""; refreshLiveBanner(); scheduleLivePoll(); })();
 loadFont();
 $("mai-toggle-logo").src = LOGO_URL;
 $("mai-header-logo").src = LOGO_URL;
