@@ -114,7 +114,7 @@
     position: fixed;
     right: 96px;
     bottom: 34px;
-    max-width: 240px;
+    max-width: 230px;
     background: #fff;
     color: var(--mai-text);
     padding: 12px 14px;
@@ -189,11 +189,8 @@
 .mai-logo img{ width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .mai-header-text{ flex: 1; min-width: 0; }
 .mai-header-text .mai-title{
-    font-size: 16px; font-weight: 700; color: #fff; letter-spacing: .2px;
+    font-size: 15px; font-weight: 700; color: #fff;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.mai-header-text .mai-title small{
-    font-size: 11.5px; font-weight: 500; color: rgba(255,255,255,.72); margin-left: 6px; letter-spacing: 0;
 }
 .mai-status{
     font-size: 12px; color: rgba(255,255,255,.8);
@@ -235,7 +232,7 @@
     background: #fff;
     border-radius: var(--mai-radius-sm);
     box-shadow: var(--mai-shadow-md);
-    min-width: 200px;
+    min-width: 190px;
     padding: 6px;
     display: none;
     z-index: 5;
@@ -272,12 +269,13 @@
 /* ==========================================================================
    6. MESSAGES AREA
    ========================================================================== */
-#mai-messages-wrap{ position: relative; flex: 1; min-height: 0; }
+#mai-messages-wrap{ position: relative; flex: 1; min-height: 0; background: #fff; }
 #mai-messages{
     position: absolute; inset: 0;
     padding: 16px 16px 6px;
     overflow-y: auto;
-    background: #fff;
+    background: transparent; /* lets the logo watermark show through */
+    z-index: 1;
     display: flex; flex-direction: column;
     scroll-behavior: smooth;
 }
@@ -288,9 +286,10 @@
     position: absolute; inset: 0;
     background-repeat: no-repeat;
     background-position: center;
-    background-size: 62%;
-    opacity: .06;
+    background-size: 58%;
+    opacity: .09;
     pointer-events: none;
+    z-index: 0;
 }
 
 .mai-day-divider{
@@ -395,8 +394,8 @@
     color: var(--mai-primary);
     background: #fff;
     border-radius: var(--mai-radius-pill);
-    padding: 7px 14px;
-    font-size: 13px; font-weight: 600;
+    padding: 7px 13px;
+    font-size: 12.5px; font-weight: 600;
     cursor: pointer;
     transition: background .15s, color .15s, transform .1s;
     white-space: nowrap;
@@ -543,7 +542,7 @@
 <div id="mai-root">
 
     <div id="mai-teaser">
-        <span id="mai-teaser-text">👋 Hi, I'm Milo! Need help?</span>
+        <span id="mai-teaser-text">Need assistance? Chat with Milo</span>
         <button id="mai-teaser-close" aria-label="Dismiss">✕</button>
     </div>
 
@@ -557,8 +556,8 @@
         <div id="mai-header">
             <div class="mai-logo"><img id="mai-header-logo" src="" alt="Milestones"></div>
             <div class="mai-header-text">
-                <div class="mai-title">Milo <small>Milestones AI Assistant</small></div>
-                <div class="mai-status" id="mai-status">Active now</div>
+                <div class="mai-title">Milo · Milestones AI Assistant</div>
+                <div class="mai-status" id="mai-status">Online</div>
             </div>
 
             <button class="mai-header-btn" id="mai-whatsapp" aria-label="Chat with us on WhatsApp" title="WhatsApp">
@@ -652,49 +651,49 @@
        ====================================================================== */
     var I18N = {
         en: {
-            placeholder: "Write a message…",
-            active: "Active now",
+            placeholder: "Type your message…",
+            active: "Online",
             away: "Leave us a message",
-            offline: "You're offline — messages will send once you're back online.",
+            offline: "You are offline. Your messages will be sent once the connection is restored.",
             clear: "Clear conversation",
             changeLang: "Change language · تغيير اللغة",
-            welcome: "Great! 👋 I'm Milo, Milestones' assistant.\nHow can I help you today? You can type, or tap the 🎤 to send me a voice message.",
-            welcomeNoMic: "Great! 👋 I'm Milo, Milestones' assistant.\nHow can I help you today?",
+            welcome: "Welcome to Milestones Group. I am Milo, your virtual assistant.\nHow may I help you today? You can type your question or send a voice message using the microphone button.",
+            welcomeNoMic: "Welcome to Milestones Group. I am Milo, your virtual assistant.\nHow may I help you today?",
             today: "Today", yesterday: "Yesterday",
             recording: "Recording…",
             voiceSending: "Voice message",
             voiceMessage: "Voice message",
-            notSent: "⚠️ Not sent · tap to retry",
-            tooShort: "That voice message was too short. Hold the 🎤 a little longer and speak, or just type your question.",
-            micDenied: "I can't access your microphone. Please allow microphone access in your browser settings, or type your message instead.",
-            micError: "Voice recording isn't available right now on this device. Please type your message instead.",
-            pickLangFirst: "Please choose a language first 👇 · من فضلك اختار اللغة الأول 👇",
-            teaser: "👋 Hi, I'm Milo! Need help?",
+            notSent: "Not sent · Tap to retry",
+            tooShort: "The voice message was too short. Please record again or type your question.",
+            micDenied: "Microphone access is blocked. Please allow it in your browser settings, or type your message instead.",
+            micError: "Voice messages are not available on this device. Please type your message instead.",
+            pickLangFirst: "Please select a language first. · يرجى اختيار اللغة أولاً.",
+            teaser: "Need assistance? Chat with Milo",
             chosen: "English"
         },
         ar: {
             placeholder: "اكتب رسالتك…",
-            active: "متاح الآن",
-            away: "سيب لنا رسالة",
-            offline: "إنت أوفلاين — الرسائل هتتبعت أول ما النت يرجع.",
+            active: "متصل الآن",
+            away: "اترك لنا رسالة",
+            offline: "أنت غير متصل بالإنترنت. سيتم إرسال رسائلك عند عودة الاتصال.",
             clear: "مسح المحادثة",
             changeLang: "تغيير اللغة · Change language",
-            welcome: "أهلاً بيك! 👋 أنا ميلو، مساعد ميلستونز.\nأقدر أساعدك في إيه النهارده؟ تقدر تكتب، أو تدوس على 🎤 وتبعتلي رسالة صوتية.",
-            welcomeNoMic: "أهلاً بيك! 👋 أنا ميلو، مساعد ميلستونز.\nأقدر أساعدك في إيه النهارده؟",
-            today: "النهارده", yesterday: "امبارح",
-            recording: "بيسجل…",
+            welcome: "مرحباً بك في ميلستونز جروب. أنا ميلو، المساعد الافتراضي.\nكيف يمكنني مساعدتك اليوم؟ يمكنك كتابة سؤالك أو إرسال رسالة صوتية من خلال زر الميكروفون.",
+            welcomeNoMic: "مرحباً بك في ميلستونز جروب. أنا ميلو، المساعد الافتراضي.\nكيف يمكنني مساعدتك اليوم؟",
+            today: "اليوم", yesterday: "أمس",
+            recording: "جارٍ التسجيل…",
             voiceSending: "رسالة صوتية",
             voiceMessage: "رسالة صوتية",
-            notSent: "⚠️ متبعتتش · دوس عشان تعيد",
-            tooShort: "الرسالة الصوتية كانت قصيرة أوي. سجّل تاني واتكلم براحتك، أو اكتب سؤالك.",
-            micDenied: "مش قادر أوصل للمايك. من فضلك اسمح للمتصفح باستخدام المايك من الإعدادات، أو اكتب رسالتك.",
-            micError: "التسجيل الصوتي مش متاح دلوقتي على الجهاز ده. من فضلك اكتب رسالتك.",
-            pickLangFirst: "من فضلك اختار اللغة الأول 👇 · Please choose a language first 👇",
-            teaser: "👋 أهلاً، أنا ميلو! محتاج مساعدة؟",
+            notSent: "لم تُرسل · اضغط لإعادة المحاولة",
+            tooShort: "الرسالة الصوتية قصيرة جداً. يرجى التسجيل مرة أخرى أو كتابة سؤالك.",
+            micDenied: "تعذّر الوصول إلى الميكروفون. يرجى السماح باستخدامه من إعدادات المتصفح، أو كتابة رسالتك.",
+            micError: "الرسائل الصوتية غير متاحة على هذا الجهاز. يرجى كتابة رسالتك.",
+            pickLangFirst: "يرجى اختيار اللغة أولاً. · Please select a language first.",
+            teaser: "هل تحتاج إلى مساعدة؟ تحدث مع ميلو",
             chosen: "العربية"
         }
     };
-    var LANG_QUESTION = "👋 Hi! I'm Milo, Milestones' assistant.\nأهلاً! أنا ميلو، مساعد ميلستونز.\n\nWhich language would you like to chat in?\nتحب نتكلم بأنهي لغة؟";
+    var LANG_QUESTION = "Welcome to Milestones Group.\nمرحباً بك في ميلستونز جروب.\n\nPlease select your preferred language.\nيرجى اختيار اللغة المفضلة.";
 
     /* ======================================================================
        DOM REFERENCES
