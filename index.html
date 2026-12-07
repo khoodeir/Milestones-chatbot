@@ -141,7 +141,7 @@
 
 /* ---- HEADER ---- */
 #mai-header{
-  position: relative; overflow: hidden;
+  position: relative; z-index: 10;
   display: flex; align-items: center; gap: 13px;
   padding: 16px 14px 17px 20px;
   background:
@@ -819,6 +819,8 @@ function crossfade(wrap, src){
   if(next.complete && next.naturalWidth) show();
 }
 
+// The launcher rests with a thumbs-up, so his greeting on hover is clearly visible.
+function launcherPose(){ return state.mood === state.restMood && state.restMood === "wave" ? "thumbsup" : state.mood; }
 // A short body gesture: "hop" (happy), "sink" (sad), "nod" (thinking / ok).
 function gesture(wrap, kind){
   ["mai-hop", "mai-sink", "mai-nod"].forEach(function(c){ wrap.classList.remove(c); });
@@ -837,7 +839,7 @@ function setMood(m, hold){
     state.mood = m;
     crossfade(standFig, bodyUrl(m));
     if(box.classList.contains("mai-open")) gesture(standFig, MOOD_GESTURE[m]);
-    if(!toggleBtn.matches(":hover")) crossfade(toggleFig, bodyUrl(m));
+    if(!toggleBtn.matches(":hover")) crossfade(toggleFig, bodyUrl(launcherPose()));
   }
   if(hold) state.moodTimer = setTimeout(function(){ setMood(state.restMood); }, hold);
 }
@@ -1636,8 +1638,8 @@ function refreshRestMood(){
 window.addEventListener("online", refreshRestMood);
 window.addEventListener("offline", refreshRestMood);
 
-// Launcher: Milo is happy when the visitor points at him.
-toggleBtn.addEventListener("mouseenter", function(){ if(!box.classList.contains("mai-open")){ crossfade(toggleFig, bodyUrl("celebrate")); gesture(toggleFig, "hop"); } });
+// Launcher: Milo greets the visitor who points at him.
+toggleBtn.addEventListener("mouseenter", function(){ if(!box.classList.contains("mai-open")){ crossfade(toggleFig, bodyUrl("wave")); gesture(toggleFig, "nod"); } });
 // While the chat is closed Milo waves now and then to invite the visitor (a few times only).
 var attention = { count: 0, timer: null };
 function scheduleAttention(){
@@ -1646,12 +1648,13 @@ function scheduleAttention(){
   attention.timer = setTimeout(function(){
     if(!box.classList.contains("mai-open") && !document.hidden && !toggleBtn.matches(":hover")){
       attention.count++;
-      crossfade(toggleFig, bodyUrl("wave")); gesture(toggleFig, "hop");
+      crossfade(toggleFig, bodyUrl("wave")); gesture(toggleFig, "nod");
+      setTimeout(function(){ if(!toggleBtn.matches(":hover")) crossfade(toggleFig, bodyUrl(launcherPose())); }, 2600);
     }
     scheduleAttention();
   }, 14000);
 }
-toggleBtn.addEventListener("mouseleave", function(){ crossfade(toggleFig, bodyUrl(state.mood || "wave")); });
+toggleBtn.addEventListener("mouseleave", function(){ crossfade(toggleFig, bodyUrl(launcherPose())); });
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize", function(){
     if(!isMobile() || !box.classList.contains("mai-open")){ resetMobileBoxSizing(); return; }
