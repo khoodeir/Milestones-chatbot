@@ -522,6 +522,47 @@
 .mai-lead-contact a{ color: var(--mai-text); text-decoration: none; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
 .mai-lead-contact a:hover{ color: var(--mai-primary-2); text-decoration: underline; }
 
+/* ---- STANDING MILO beside the open chat (wide screens only) ---- */
+#mai-stand{
+  position: fixed; right: 412px; bottom: 96px; width: 210px; height: 270px;
+  display: none; align-items: flex-end; justify-content: center;
+  pointer-events: none; z-index: 2147482998;
+}
+#mai-stand-inner{
+  position: relative; height: 100%; width: 100%;
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: mai-hover 3.6s ease-in-out infinite;
+}
+#mai-stand-img{
+  max-height: 250px; max-width: 210px; width: auto; height: auto; margin-bottom: 14px;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 16px 18px rgba(27,23,64,.22));
+  animation: mai-sway 6s ease-in-out infinite;
+}
+#mai-stand-img.mai-swap{ animation: mai-stand-swap .6s cubic-bezier(.34,1.56,.64,1), mai-sway 6s ease-in-out .6s infinite; }
+#mai-stand.mai-thinking #mai-stand-img{ animation: mai-ponder 2.2s ease-in-out infinite; }
+.mai-stand-shadow{
+  position: absolute; left: 50%; bottom: 4px; width: 120px; height: 16px; margin-left: -60px;
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(27,23,64,.30), transparent);
+  animation: mai-shadow 3.6s ease-in-out infinite;
+}
+.mai-stand-glow{
+  position: absolute; left: 50%; bottom: 20px; width: 190px; height: 190px; margin-left: -95px;
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(190,215,59,.32), rgba(190,215,59,0));
+  animation: mai-glow 3.6s ease-in-out infinite;
+}
+@keyframes mai-sway{ 0%, 100%{ transform: rotate(0deg); } 25%{ transform: rotate(-2deg); } 75%{ transform: rotate(2deg); } }
+@keyframes mai-ponder{ 0%, 100%{ transform: rotate(0deg) translateY(0); } 50%{ transform: rotate(-4deg) translateY(2px); } }
+@keyframes mai-glow{ 0%, 100%{ opacity: .85; transform: scale(1); } 50%{ opacity: .55; transform: scale(.92); } }
+@keyframes mai-stand-swap{ 0%{ transform: scale(.86) translateY(12px); opacity: .35; } 100%{ transform: none; opacity: 1; } }
+@keyframes mai-stand-in{ from{ opacity: 0; transform: translateX(40px) scale(.92); } to{ opacity: 1; transform: none; } }
+@media (min-width: 900px) and (min-height: 560px){
+  #mai-root.mai-is-open #mai-stand{ display: flex; animation: mai-stand-in .5s var(--mai-ease); }
+  /* Milo already stands beside the chat: the welcome card keeps only its text */
+  .mai-hero .mai-hero-stage{ display: none; }
+  .mai-hero{ padding: 14px 16px; }
+}
+
 /* ---- MOBILE ---- */
 @media (max-width: 640px){
   #mai-box{ right: 0; left: 0; top: 0; bottom: 0; width: 100%; height: 100%; max-height: none; border-radius: 0; }
@@ -553,6 +594,8 @@
     <span class="mai-toggle-x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
     <span id="mai-badge" aria-hidden="true"></span>
   </button>
+
+  <div id="mai-stand" aria-hidden="true"><div id="mai-stand-inner"><span class="mai-stand-glow"></span><span class="mai-stand-shadow"></span><img id="mai-stand-img" src="" alt=""></div></div>
 
   <div id="mai-box" role="dialog" aria-modal="true" aria-label="Milo – Milestones AI Assistant" aria-hidden="true">
 
@@ -837,6 +880,7 @@ var state = {
   mood: "", restMood: "wave", moodTimer: null, thinking: false, hero: null
 };
 var miloEl = $("mai-milo"), miloImg = $("mai-milo-img"), toggleImg = $("mai-toggle-logo");
+var standEl = $("mai-stand"), standImg = $("mai-stand-img");
 
 // Changes Milo's face in the header, the launcher and the welcome card.
 // hold (ms): go back to the resting face afterwards.
@@ -848,6 +892,8 @@ function setMood(m, hold){
     miloImg.src = faceUrl(m);
     miloEl.classList.remove("mai-pop"); void miloEl.offsetWidth; miloEl.classList.add("mai-pop");
     if(!toggleBtn.matches(":hover")) toggleImg.src = faceUrl(m);
+    standImg.src = bodyUrl(m);
+    standImg.classList.remove("mai-swap"); void standImg.offsetWidth; standImg.classList.add("mai-swap");
     if(state.hero){
       var b = state.hero.body; b.src = bodyUrl(m);
       b.classList.remove("mai-swap"); void b.offsetWidth; b.classList.add("mai-swap");
@@ -859,6 +905,7 @@ function setMood(m, hold){
 function setThinking(on){
   state.thinking = !!on;
   miloEl.classList.toggle("mai-thinking", state.thinking);
+  standEl.classList.toggle("mai-thinking", state.thinking);
   if(state.thinking) setMood("confused");
   refreshStatus();
 }
