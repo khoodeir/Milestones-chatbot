@@ -464,8 +464,11 @@
   #mai-composer{ padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   #mai-message{ font-size: 16px; } /* stops iOS zoom on focus */
   .mai-msg{ max-width: 86%; }
-  #mai-toggle{ right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: 80px; height: 104px; }
-  #mai-toggle .mai-fig img{ max-height: 94px; max-width: 80px; }
+  #mai-toggle{ right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: 72px; height: 94px; }
+  #mai-toggle .mai-fig-wrap{ inset: 0 0 10px; }
+  #mai-toggle .mai-fig img{ max-height: 84px; max-width: 72px; }
+  #mai-toggle .mai-shadow{ width: 48px; margin-left: -24px; height: 10px; bottom: 3px; }
+  #mai-badge{ top: 2px; right: 2px; }
   #mai-root.mai-is-open #mai-toggle{ display: none; }
   #mai-teaser{ display: none !important; }
   #mai-close{ display: flex; }
@@ -634,7 +637,7 @@ var I18N = {
     welcomeNoMic: "Welcome to Milestones Group. I am Milo, your virtual sales assistant.\nI can help you choose the right products from our range and answer your questions about them, and I can connect you with our sales team when you need them.\nHow may I help you today?",
     today: "Today", yesterday: "Yesterday",
     voiceMessage: "Voice message",
-    transcribing: "Transcribing…",
+    transcribing: "Processing your voice message…",
     notHeard: "Your voice message could not be understood.",
     notSent: "Not sent · Tap to retry",
     tooShort: "The voice message was too short. Please record again or type your question.",
@@ -678,7 +681,7 @@ var I18N = {
     welcomeNoMic: "مرحباً بك في ميلستونز جروب. أنا ميلو، مساعدك الافتراضي لخدمة المبيعات.\nيمكنني مساعدتك في اختيار المنتجات المناسبة من حلولنا والإجابة عن أسئلتك عنها، وتوصيلك بفريق المبيعات عند الحاجة.\nكيف يمكنني مساعدتك اليوم؟",
     today: "اليوم", yesterday: "أمس",
     voiceMessage: "رسالة صوتية",
-    transcribing: "جارٍ تحويل الصوت إلى نص…",
+    transcribing: "جارٍ معالجة الرسالة الصوتية…",
     notHeard: "تعذّر فهم الرسالة الصوتية.",
     notSent: "لم تُرسل · اضغط لإعادة المحاولة",
     tooShort: "الرسالة الصوتية قصيرة جداً. يرجى التسجيل مرة أخرى أو كتابة سؤالك.",
@@ -1581,8 +1584,8 @@ function refreshRestMood(){
 window.addEventListener("online", refreshRestMood);
 window.addEventListener("offline", refreshRestMood);
 
-// Launcher: Milo looks surprised when the visitor points at him.
-toggleBtn.addEventListener("mouseenter", function(){ if(!box.classList.contains("mai-open")) crossfade(toggleFig, bodyUrl("amazed")); });
+// Launcher: Milo is happy when the visitor points at him.
+toggleBtn.addEventListener("mouseenter", function(){ if(!box.classList.contains("mai-open")) crossfade(toggleFig, bodyUrl("celebrate")); });
 toggleBtn.addEventListener("mouseleave", function(){ crossfade(toggleFig, bodyUrl(state.mood || "wave")); });
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize", function(){
