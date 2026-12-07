@@ -23,6 +23,7 @@
   --mai-bubble-radius: 16px;
   --mai-shadow-panel:  0 28px 70px rgba(18, 14, 52, .26), 0 4px 14px rgba(18, 14, 52, .08);
   --mai-ease:          cubic-bezier(.22, 1, .36, 1);
+  --mai-spring:        cubic-bezier(.16, 1, .3, 1);
   --mai-font: "IBM Plex Sans Arabic", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Tahoma, sans-serif;
 }
 
@@ -36,45 +37,71 @@
 #mai-root button{ font-family: var(--mai-font); }
 #mai-root :focus-visible{ outline: 2px solid var(--mai-primary-2); outline-offset: 2px; }
 
-/* ---- LAUNCHER (Milo's face) ---- */
+/* ---- LAUNCHER: Milo himself, no frame ---- */
 #mai-toggle{
-  position: fixed; right: 24px; bottom: 24px;
-  width: 70px; height: 70px; padding: 3px;
-  border: none; border-radius: 50%;
-  background: conic-gradient(from 200deg, var(--mai-accent), #E4F29A 25%, var(--mai-primary-2) 55%, var(--mai-accent));
-  cursor: pointer;
-  box-shadow: 0 14px 32px rgba(23,15,60,.30), 0 4px 10px rgba(23,15,60,.14);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 2147483000;
-  transition: transform .25s var(--mai-ease), box-shadow .25s var(--mai-ease);
-  animation: mai-float 3.6s ease-in-out infinite;
+  position: fixed; right: 18px; bottom: 14px;
+  width: 96px; height: 124px; padding: 0;
+  border: none; background: transparent; cursor: pointer;
+  z-index: 2147483000; -webkit-tap-highlight-color: transparent;
 }
-#mai-toggle .mai-toggle-face{
-  width: 100%; height: 100%; border-radius: 50%; overflow: hidden; position: relative;
-  background: radial-gradient(circle at 50% 38%, #FFFFFF 0%, #EEF0F8 62%, #DCE0EE 100%);
-  box-shadow: inset 0 0 0 2px #fff;
+#mai-toggle .mai-fig-wrap{ position: absolute; inset: 0 0 12px; }
+#mai-toggle .mai-shadow{ bottom: 4px; width: 62px; margin-left: -31px; }
+#mai-toggle .mai-fig img{ max-height: 112px; max-width: 96px; filter: drop-shadow(0 10px 12px rgba(27,23,64,.22)); }
+#mai-toggle:hover .mai-fig, #mai-toggle:focus-visible .mai-fig{ transform: translateY(-6px) scale(1.06); }
+#mai-toggle:active .mai-fig{ transform: translateY(0) scale(.95); transition-duration: .12s; }
+#mai-toggle .mai-fig-wrap, #mai-toggle .mai-shadow{ animation-fill-mode: both; }
+#mai-toggle.mai-enter .mai-fig-wrap{ animation: mai-enter 1s var(--mai-spring) .4s both; }
+#mai-toggle.mai-enter .mai-shadow{ animation: mai-enter-shadow 1s var(--mai-spring) .4s both, mai-shadow 4.8s cubic-bezier(.45,0,.55,1) 1.4s infinite; }
+@keyframes mai-enter{ 0%{ opacity: 0; transform: translateY(46px) scale(.82); } 60%{ opacity: 1; } 100%{ opacity: 1; transform: none; } }
+@keyframes mai-enter-shadow{ from{ opacity: 0; transform: scaleX(.4); } to{ opacity: 1; transform: scaleX(1); } }
+#mai-root #mai-toggle:focus-visible{ outline: 2px solid var(--mai-primary-2); outline-offset: 4px; border-radius: 14px; }
+#mai-root.mai-is-open #mai-toggle{ opacity: 0; visibility: hidden; transform: translateY(12px); }
+#mai-toggle{ transition: opacity .3s var(--mai-ease), transform .3s var(--mai-ease), visibility .3s; }
+
+/* ---- MILO FIGURE (shared by the launcher and the standing Milo) ----
+   Three nested layers so the movements combine smoothly:
+   float (up and down) > sway (slight lean) > fig (breathing); expressions cross-fade. */
+.mai-float{ position: absolute; inset: 0; animation: mai-float 4.8s cubic-bezier(.45,0,.55,1) infinite; will-change: transform; }
+.mai-sway{ position: absolute; inset: 0; transform-origin: 50% 100%; animation: mai-sway 7.2s cubic-bezier(.45,0,.55,1) infinite; will-change: transform; }
+.mai-fig{ position: absolute; inset: 0; transform-origin: 50% 100%; transition: transform .45s var(--mai-ease); }
+.mai-fig-breathe{ position: absolute; inset: 0; transform-origin: 50% 100%; animation: mai-breathe 3.6s cubic-bezier(.45,0,.55,1) infinite; }
+.mai-fig img{
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto;
+  width: auto; height: auto; display: block; pointer-events: none; user-select: none;
+  opacity: 0; transform: translateY(5px) scale(.985);
+  transition: opacity .42s ease, transform .6s var(--mai-ease);
 }
-#mai-toggle img{ width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; transition: transform .3s var(--mai-ease); }
-#mai-toggle:hover{ transform: translateY(-3px) scale(1.06); animation-play-state: paused; box-shadow: 0 18px 38px rgba(23,15,60,.34), 0 0 0 6px rgba(190,215,59,.22); }
-#mai-toggle:hover img{ transform: scale(1.08); }
-#mai-toggle:active{ transform: scale(.95); }
-#mai-toggle .mai-toggle-x{
-  position: absolute; inset: 3px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--mai-primary), var(--mai-primary-2)); color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0; transform: rotate(-90deg) scale(.6); transition: opacity .2s, transform .3s var(--mai-ease);
+.mai-fig img.mai-on{ opacity: 1; transform: none; }
+.mai-shadow{
+  position: absolute; left: 50%; height: 12px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(27,23,64,.26), rgba(27,23,64,0));
+  animation: mai-shadow 4.8s cubic-bezier(.45,0,.55,1) infinite;
 }
-#mai-toggle .mai-toggle-x svg{ width: 26px; height: 26px; }
-#mai-toggle.mai-is-open{ animation: none; }
-#mai-toggle.mai-is-open .mai-toggle-x{ opacity: 1; transform: none; }
-#mai-toggle.mai-has-unread{ animation: mai-float 3.6s ease-in-out infinite, mai-pulse 1.8s var(--mai-ease) infinite; }
-@keyframes mai-float{ 0%, 100%{ transform: translateY(0); } 50%{ transform: translateY(-5px); } }
-@keyframes mai-pulse{
-  0%, 100%{ box-shadow: 0 14px 32px rgba(23,15,60,.30), 0 0 0 0 rgba(190,215,59,.55); }
-  60%{      box-shadow: 0 14px 32px rgba(23,15,60,.30), 0 0 0 14px rgba(190,215,59,0); }
+@keyframes mai-float{ 0%, 100%{ transform: translateY(0); } 50%{ transform: translateY(-7px); } }
+@keyframes mai-sway{ 0%, 100%{ transform: rotate(0deg); } 30%{ transform: rotate(-1.2deg); } 70%{ transform: rotate(1.2deg); } }
+@keyframes mai-breathe{ 0%, 100%{ transform: scale(1, 1); } 50%{ transform: scale(1.006, 1.014); } }
+@keyframes mai-shadow{ 0%, 100%{ transform: scaleX(1); opacity: 1; } 50%{ transform: scaleX(.84); opacity: .7; } }
+@keyframes mai-ponder{ 0%, 100%{ transform: rotate(0deg); } 50%{ transform: rotate(-2.2deg); } }
+.mai-thinking .mai-sway{ animation: mai-ponder 2.8s cubic-bezier(.45,0,.55,1) infinite; }
+/* Reactions: a short body gesture when the expression changes */
+.mai-fig-wrap.mai-hop .mai-fig-breathe{ animation: mai-hop .75s cubic-bezier(.33,0,.2,1); }
+.mai-fig-wrap.mai-hop + .mai-shadow{ animation: mai-hop-shadow .75s cubic-bezier(.33,0,.2,1); }
+.mai-fig-wrap.mai-sink .mai-fig-breathe{ animation: mai-sink 1s cubic-bezier(.45,0,.55,1); }
+.mai-fig-wrap.mai-nod .mai-fig-breathe{ animation: mai-nod .6s cubic-bezier(.45,0,.55,1); }
+@keyframes mai-hop{
+  0%{ transform: none; }
+  18%{ transform: translateY(2px) scale(1.05, .94); }
+  48%{ transform: translateY(-16px) scale(.97, 1.04); }
+  72%{ transform: translateY(0) scale(1.04, .96); }
+  86%{ transform: translateY(-2px) scale(.99, 1.01); }
+  100%{ transform: none; }
 }
+@keyframes mai-hop-shadow{ 0%, 100%{ transform: scaleX(1); opacity: 1; } 48%{ transform: scaleX(.6); opacity: .45; } 72%{ transform: scaleX(1.08); opacity: 1; } }
+@keyframes mai-sink{ 0%, 100%{ transform: none; } 45%{ transform: translateY(5px) scale(1.02, .975); } }
+@keyframes mai-nod{ 0%, 100%{ transform: none; } 40%{ transform: translateY(2px) scale(1.015, .985); } }
+
 #mai-badge{
-  position: absolute; top: -2px; right: -2px;
+  position: absolute; top: 6px; right: 6px; z-index: 2;
   min-width: 21px; height: 21px; padding: 0 5px;
   border-radius: 11px; border: 2.5px solid #fff;
   background: var(--mai-danger); color: #fff;
@@ -83,42 +110,45 @@
 }
 
 #mai-teaser{
-  position: fixed; right: 106px; bottom: 34px; max-width: 270px;
+  position: fixed; right: 120px; bottom: 74px; max-width: 260px;
   background: #fff; color: var(--mai-text);
-  padding: 10px 12px 10px 10px; border-radius: 16px 16px 4px 16px;
+  padding: 11px 12px 11px 14px; border-radius: 14px 14px 4px 14px;
   box-shadow: 0 14px 34px rgba(23,15,60,.18), 0 0 0 1px rgba(41,35,95,.06);
   font-size: 13.5px; line-height: 1.45; font-weight: 500;
   display: none; align-items: center; gap: 10px; cursor: pointer;
   z-index: 2147482999;
 }
-.mai-teaser-face{ width: 38px; height: 38px; border-radius: 50%; flex: none; object-fit: cover; background: #EEF0F8; box-shadow: 0 0 0 2px var(--mai-accent); }
 .mai-teaser-body{ display: flex; flex-direction: column; min-width: 0; }
 .mai-teaser-name{ font-size: 12px; font-weight: 700; color: var(--mai-primary); letter-spacing: .2px; }
 #mai-teaser-text{ unicode-bidi: plaintext; }
-#mai-teaser.mai-show{ display: flex; animation: mai-rise .4s var(--mai-ease); }
+#mai-teaser.mai-show{ display: flex; animation: mai-teaser-in .6s var(--mai-spring) both; transform-origin: 100% 100%; }
+@keyframes mai-teaser-in{ from{ opacity: 0; transform: translate(10px, 10px) scale(.9); } to{ opacity: 1; transform: none; } }
 #mai-teaser-close{ background: none; border: none; color: var(--mai-muted); font-size: 13px; cursor: pointer; padding: 2px; line-height: 1; }
 @keyframes mai-rise{ from{ opacity: 0; transform: translateY(8px); } to{ opacity: 1; transform: none; } }
 
 /* ---- PANEL ---- */
 #mai-box{
-  position: fixed; right: 24px; bottom: 100px;
-  width: 384px; height: 640px; max-height: calc(100vh - 128px);
+  position: fixed; right: 24px; bottom: 24px;
+  width: 384px; height: 640px; max-height: calc(100vh - 48px);
   display: none; flex-direction: column;
   background: var(--mai-surface);
   border-radius: var(--mai-radius); overflow: hidden;
   box-shadow: var(--mai-shadow-panel);
   z-index: 2147483000;
 }
-#mai-box.mai-open{ display: flex; animation: mai-panel-in .24s var(--mai-ease); }
-@keyframes mai-panel-in{ from{ opacity: 0; transform: translateY(14px) scale(.98); } to{ opacity: 1; transform: none; } }
+#mai-box.mai-open{ display: flex; animation: mai-panel-in .55s var(--mai-spring) both; transform-origin: 100% 100%; }
+@keyframes mai-panel-in{ from{ opacity: 0; transform: translateY(24px) scale(.94); filter: blur(2px); } to{ opacity: 1; transform: none; filter: none; } }
+#mai-box.mai-open #mai-header{ animation: mai-fade-down .5s var(--mai-spring) .08s both; }
+#mai-box.mai-open #mai-composer{ animation: mai-fade-up .5s var(--mai-spring) .14s both; }
+@keyframes mai-fade-down{ from{ opacity: 0; transform: translateY(-8px); } to{ opacity: 1; transform: none; } }
+@keyframes mai-fade-up{ from{ opacity: 0; transform: translateY(8px); } to{ opacity: 1; transform: none; } }
 
 /* ---- HEADER ---- */
 #mai-header{
   position: relative; overflow: hidden;
   display: flex; align-items: center; gap: 13px;
-  padding: 14px 14px 15px 16px;
+  padding: 16px 14px 17px 20px;
   background:
-    radial-gradient(120px 90px at 46px 50%, rgba(190,215,59,.28), transparent 70%),
     radial-gradient(220px 160px at 105% -20%, rgba(255,255,255,.10), transparent 70%),
     linear-gradient(120deg, var(--mai-primary-dark) 0%, var(--mai-primary) 45%, var(--mai-primary-2) 100%);
   color: #fff; flex-shrink: 0;
@@ -135,33 +165,6 @@
 }
 #mai-header > *{ position: relative; }
 
-/* Milo's live face in the header */
-.mai-milo{
-  position: relative; width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; padding: 2.5px;
-  background: conic-gradient(from 210deg, var(--mai-accent), rgba(190,215,59,.15) 40%, var(--mai-accent) 75%, #F1F8C8);
-  box-shadow: 0 6px 18px rgba(8,6,30,.35);
-}
-.mai-milo-face{
-  width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
-  background: radial-gradient(circle at 50% 36%, #FFFFFF 0%, #EEF0F8 60%, #D9DDEC 100%);
-}
-.mai-milo-face img{ width: 100%; height: 100%; object-fit: cover; display: block; }
-.mai-milo.mai-pop .mai-milo-face img{ animation: mai-pop .5s cubic-bezier(.34,1.56,.64,1); }
-@keyframes mai-pop{ 0%{ transform: scale(.72) rotate(-6deg); opacity: .35; } 100%{ transform: none; opacity: 1; } }
-.mai-milo::after{ /* reaction ring */
-  content: ""; position: absolute; inset: -2px; border-radius: 50%; pointer-events: none;
-  border: 2px solid var(--mai-accent); opacity: 0;
-}
-.mai-milo.mai-burst::after{ animation: mai-ring .9s var(--mai-ease); }
-@keyframes mai-ring{ 0%{ opacity: .9; transform: scale(1); } 100%{ opacity: 0; transform: scale(1.55); } }
-.mai-milo-dot{
-  position: absolute; right: 1px; bottom: 2px; width: 13px; height: 13px; border-radius: 50%;
-  background: var(--mai-online); border: 2.5px solid var(--mai-primary);
-}
-.mai-milo.mai-away .mai-milo-dot{ background: #C9CAD6; }
-.mai-milo.mai-thinking .mai-milo-face img{ animation: mai-tilt 1.6s ease-in-out infinite; }
-@keyframes mai-tilt{ 0%, 100%{ transform: rotate(0); } 50%{ transform: rotate(-5deg) translateY(1px); } }
-
 .mai-header-text{ flex: 1; min-width: 0; line-height: 1.25; }
 .mai-title{ display: flex; align-items: center; gap: 7px; font-size: 18px; font-weight: 700; letter-spacing: .3px; color: #fff; }
 .mai-ai-tag{
@@ -174,7 +177,10 @@
 }
 .mai-subtitle .mai-sep{ opacity: .45; }
 #mai-subtitle-text{ min-width: 0; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
-.mai-status{ display: inline-flex; align-items: center; gap: 5px; flex: none; unicode-bidi: plaintext; }
+.mai-status{ display: inline-flex; align-items: center; gap: 6px; flex: none; unicode-bidi: plaintext; }
+.mai-status::before{ content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mai-online); box-shadow: 0 0 0 3px rgba(47,185,105,.22); flex: none; }
+.mai-status.mai-away::before{ background: #C9CAD6; box-shadow: none; }
+.mai-status.mai-typing-status::before{ background: var(--mai-accent); box-shadow: 0 0 0 3px rgba(190,215,59,.25); animation: mai-blink 1.2s ease-in-out infinite; }
 .mai-status.mai-typing-status{ color: var(--mai-accent); font-weight: 500; }
 
 .mai-header-btn{
@@ -184,7 +190,9 @@
   display: flex; align-items: center; justify-content: center; cursor: pointer;
   transition: background .15s;
 }
-.mai-header-btn:hover{ background: rgba(255,255,255,.22); }
+.mai-header-btn:hover{ background: rgba(255,255,255,.24); }
+.mai-header-btn:active{ transform: scale(.92); }
+.mai-header-btn{ transition: background .15s, transform .15s var(--mai-spring); }
 .mai-header-btn svg{ width: 17px; height: 17px; }
 
 #mai-menu-wrap{ position: relative; }
@@ -238,65 +246,19 @@
 .mai-row{ display: flex; align-items: flex-end; gap: 8px; margin: 8px 0; max-width: 100%; }
 .mai-row-user{ justify-content: flex-end; }
 .mai-row.mai-grouped{ margin-top: 3px; }
-.mai-avatar{
-  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; object-fit: cover;
-  background: radial-gradient(circle at 50% 36%, #FFFFFF 0%, #EEF0F8 62%, #DCE0EE 100%);
-  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(190,215,59,.75), 0 3px 8px rgba(23,15,60,.14);
-  animation: mai-pop .45s cubic-bezier(.34,1.56,.64,1);
-}
-.mai-avatar-spacer{ width: 36px; flex-shrink: 0; }
-.mai-avatar.mai-thinking{ animation: mai-tilt 1.6s ease-in-out infinite; }
-
-/* Welcome card with Milo */
-.mai-hero{
-  position: relative; flex-shrink: 0; align-self: stretch; margin: 0 0 14px; padding: 12px 14px 12px 8px;
-  display: flex; align-items: center; gap: 10px;
-  border-radius: 18px; overflow: hidden;
-  background:
-    radial-gradient(110px 100px at 62px 58%, rgba(190,215,59,.32), transparent 72%),
-    linear-gradient(135deg, #FFFFFF 0%, #F0F1FA 100%);
-  border: 1px solid var(--mai-line);
-  box-shadow: 0 8px 24px rgba(23,15,60,.06);
-  animation: mai-msg-in .4s var(--mai-ease);
-}
-.mai-hero::before{
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
-  background: linear-gradient(90deg, var(--mai-primary), var(--mai-primary-2) 55%, var(--mai-accent));
-}
-.mai-hero-stage{ position: relative; width: 108px; height: 128px; flex: none; display: flex; align-items: flex-end; justify-content: center; }
-.mai-hero-stage::after{ /* floor shadow */
-  content: ""; position: absolute; bottom: 0; left: 50%; width: 70px; height: 10px; margin-left: -35px;
-  border-radius: 50%; background: radial-gradient(closest-side, rgba(27,23,64,.28), transparent);
-  animation: mai-shadow 3.6s ease-in-out infinite;
-}
-.mai-hero-body{
-  position: relative; z-index: 1; max-height: 120px; max-width: 108px; width: auto; height: auto; margin-bottom: 5px;
-  filter: drop-shadow(0 8px 12px rgba(27,23,64,.16));
-  animation: mai-hover 3.6s ease-in-out infinite;
-}
-.mai-hero-body.mai-swap{ animation: mai-swap .55s cubic-bezier(.34,1.56,.64,1), mai-hover 3.6s ease-in-out .55s infinite; }
-@keyframes mai-hover{ 0%, 100%{ transform: translateY(0); } 50%{ transform: translateY(-6px); } }
-@keyframes mai-shadow{ 0%, 100%{ transform: scaleX(1); opacity: 1; } 50%{ transform: scaleX(.78); opacity: .6; } }
-@keyframes mai-swap{ 0%{ transform: scale(.8) translateY(10px); opacity: .3; } 100%{ transform: none; opacity: 1; } }
-.mai-hero-text{ flex: 1; min-width: 0; text-align: start; }
-.mai-hero-title{ font-size: 16px; font-weight: 700; color: var(--mai-primary); }
-.mai-hero-sub{ margin-top: 3px; font-size: 12.5px; line-height: 1.55; color: var(--mai-text-2); }
-.mai-hero-tags{ display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-.mai-hero-tags:empty{ display: none; }
-.mai-hero-tag{
-  font-size: 11px; font-weight: 500; color: var(--mai-primary); background: #fff;
-  border: 1px solid var(--mai-line); padding: 3px 9px; border-radius: 999px; white-space: nowrap;
-}
-.mai-hero-tag::before{ content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--mai-accent); margin-inline-end: 5px; vertical-align: 1px; }
-
 .mai-msg{
   max-width: 80%; padding: 10px 14px;
   border-radius: var(--mai-bubble-radius);
   font-size: 14px; line-height: 1.6;
   overflow-wrap: anywhere; word-wrap: break-word;
-  animation: mai-msg-in .2s var(--mai-ease);
+  animation: mai-msg-in .45s var(--mai-spring) both;
+  transform-origin: 0% 100%;
 }
-@keyframes mai-msg-in{ from{ opacity: 0; transform: translateY(4px); } to{ opacity: 1; transform: none; } }
+@keyframes mai-msg-in{ from{ opacity: 0; transform: translateY(10px) scale(.96); } to{ opacity: 1; transform: none; } }
+.mai-user{ transform-origin: 100% 100% !important; }
+.mai-choices .mai-choice{ animation: mai-msg-in .45s var(--mai-spring) both; }
+.mai-choices .mai-choice:nth-child(2){ animation-delay: .07s; }
+.mai-note, .mai-day-divider{ animation: mai-msg-in .45s var(--mai-spring) both; }
 .mai-bot{
   background: #fff; color: var(--mai-text);
   border: 1px solid var(--mai-line);
@@ -365,13 +327,14 @@
   border-radius: var(--mai-bubble-radius); border-bottom-left-radius: 5px;
   padding: 12px 15px; display: flex; gap: 4px;
 }
-.mai-typing span{ width: 6px; height: 6px; border-radius: 50%; background: #A3A6B8; animation: mai-bounce 1.1s infinite; }
-.mai-typing span:nth-child(2){ animation-delay: .15s; }
-.mai-typing span:nth-child(3){ animation-delay: .3s; }
-@keyframes mai-bounce{ 0%, 60%, 100%{ transform: translateY(0); opacity: .5; } 30%{ transform: translateY(-4px); opacity: 1; } }
+.mai-typing{ animation: mai-msg-in .4s var(--mai-spring) both; }
+.mai-typing span{ width: 7px; height: 7px; border-radius: 50%; background: var(--mai-primary-2); animation: mai-bounce 1.2s cubic-bezier(.45,0,.55,1) infinite; }
+.mai-typing span:nth-child(2){ animation-delay: .16s; }
+.mai-typing span:nth-child(3){ animation-delay: .32s; }
+@keyframes mai-bounce{ 0%, 60%, 100%{ transform: translateY(0); opacity: .35; } 30%{ transform: translateY(-5px); opacity: 1; } }
 
 /* Language choice */
-.mai-choices{ display: flex; gap: 8px; margin: 2px 0 12px 44px; width: calc(80% - 29px); max-width: 290px; }
+.mai-choices{ display: flex; gap: 8px; margin: 2px 0 12px 0; width: calc(80% - 29px); max-width: 290px; }
 .mai-choice{
   flex: 1; height: 40px; border-radius: 10px;
   border: 1.5px solid var(--mai-primary); background: #fff; color: var(--mai-primary);
@@ -419,7 +382,12 @@
   transition: background .15s, transform .15s, opacity .15s;
 }
 .mai-action svg{ width: 19px; height: 19px; }
-.mai-action:hover:not(:disabled){ background: var(--mai-primary-dark); transform: scale(1.05); }
+.mai-action:hover:not(:disabled){ background: var(--mai-primary-dark); transform: scale(1.06); }
+.mai-action:active:not(:disabled){ transform: scale(.92); }
+.mai-action svg{ transition: transform .25s var(--mai-spring); }
+#mai-send:not(:disabled):hover svg{ transform: translateX(2px); }
+.mai-action:not(.mai-hidden){ animation: mai-btn-in .3s var(--mai-spring); }
+@keyframes mai-btn-in{ from{ opacity: 0; transform: scale(.6) rotate(-20deg); } to{ opacity: 1; transform: none; } }
 .mai-action:disabled{ opacity: .55; cursor: default; box-shadow: none; }
 .mai-hidden{ display: none !important; }
 
@@ -446,9 +414,7 @@
 .mai-footnote{ margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 10.5px; color: var(--mai-muted); letter-spacing: .2px; }
 .mai-foot-logo{ height: 14px; width: auto; opacity: .85; }
 #mai-footnote{ unicode-bidi: plaintext; }
-.mai-banner-face{ width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; background: #fff; box-shadow: 0 0 0 1.5px rgba(138,91,7,.25); }
 
-#mai-close{ display: none; }
 
 /* ---- TEAM MEMBER IN THE CHAT ---- */
 #mai-live-banner{
@@ -463,7 +429,6 @@
 #mai-live-text{ unicode-bidi: plaintext; }
 .mai-agent{ background: #F4F9E3; color: var(--mai-text); border: 1px solid #DDE9B0; border-bottom-left-radius: 5px; }
 .mai-agent-name{ font-size: 11.5px; font-weight: 600; color: #5E6B12; margin-bottom: 3px; unicode-bidi: plaintext; }
-.mai-avatar-agent{ width: 36px; height: 36px; border-radius: 50%; background: var(--mai-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 600; flex: none; }
 .mai-note{ align-self: center; margin: 6px auto 12px; max-width: 88%; text-align: center; font-size: 12px; line-height: 1.55; color: var(--mai-text-2); background: rgba(255,255,255,.94); border: 1px solid var(--mai-line); padding: 5px 12px; border-radius: 12px; unicode-bidi: plaintext; }
 .mai-fill-btn{ display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; height: 34px; padding: 0 14px; border-radius: 17px; border: 1.5px solid var(--mai-primary); background: #fff; color: var(--mai-primary); font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
 .mai-fill-btn:hover{ background: var(--mai-primary); color: #fff; }
@@ -491,10 +456,8 @@
   border: none; background: var(--mai-canvas); color: var(--mai-text-2); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .mai-lead-x:hover{ background: var(--mai-line); }
 .mai-lead-x svg{ width: 15px; height: 15px; }
-.mai-lead-head{ display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding-inline-end: 34px; }
-.mai-lead-milo{ height: 92px; width: auto; flex: none; margin: -6px 0 -8px; filter: drop-shadow(0 8px 10px rgba(27,23,64,.16)); animation: mai-swap .55s cubic-bezier(.34,1.56,.64,1); }
-.mai-lead-title{ margin: 0 0 4px; font-size: 17px; font-weight: 700; color: var(--mai-primary); }
-.mai-lead-sub{ margin: 0; font-size: 13px; line-height: 1.65; color: var(--mai-text-2); }
+.mai-lead-title{ margin: 0 0 4px; padding-inline-end: 36px; font-size: 17px; font-weight: 700; color: var(--mai-primary); }
+.mai-lead-sub{ margin: 0 0 14px; font-size: 13px; line-height: 1.65; color: var(--mai-text-2); }
 .mai-lead-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .mai-lead-grid .mai-wide{ grid-column: 1 / -1; }
 .mai-lead-field label{ display: block; margin-bottom: 3px; font-size: 12px; font-weight: 600; color: var(--mai-text-2); }
@@ -526,6 +489,19 @@
 .mai-lead-contact a{ color: var(--mai-text); text-decoration: none; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
 .mai-lead-contact a:hover{ color: var(--mai-primary-2); text-decoration: underline; }
 
+/* ---- STANDING MILO beside the open chat (wide screens only) ---- */
+#mai-stand{
+  position: fixed; right: 420px; bottom: 24px; width: 220px; height: 290px;
+  display: none; pointer-events: none; z-index: 2147482998;
+}
+#mai-stand .mai-fig-wrap{ position: absolute; inset: 0 0 16px; }
+#mai-stand .mai-fig img{ max-height: 262px; max-width: 220px; filter: drop-shadow(0 18px 20px rgba(27,23,64,.20)); }
+#mai-stand .mai-shadow{ bottom: 6px; width: 130px; margin-left: -65px; height: 16px; }
+@keyframes mai-stand-in{ 0%{ opacity: 0; transform: translate(40px, 10px) scale(.9); } 100%{ opacity: 1; transform: none; } }
+@media (min-width: 900px) and (min-height: 560px){
+  #mai-root.mai-is-open #mai-stand{ display: block; animation: mai-stand-in .7s var(--mai-spring) .12s both; }
+}
+
 /* ---- MOBILE ---- */
 @media (max-width: 640px){
   #mai-box{ right: 0; left: 0; top: 0; bottom: 0; width: 100%; height: 100%; max-height: none; border-radius: 0; }
@@ -533,9 +509,12 @@
   #mai-composer{ padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   #mai-message{ font-size: 16px; } /* stops iOS zoom on focus */
   .mai-msg{ max-width: 86%; }
-  #mai-toggle{ right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 64px; height: 64px; }
+  #mai-toggle{ right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: 72px; height: 94px; }
+  #mai-toggle .mai-fig-wrap{ inset: 0 0 10px; }
+  #mai-toggle .mai-fig img{ max-height: 84px; max-width: 72px; }
+  #mai-toggle .mai-shadow{ width: 48px; margin-left: -24px; height: 10px; bottom: 3px; }
+  #mai-badge{ top: 2px; right: 2px; }
   #mai-root.mai-is-open #mai-toggle{ display: none; }
-  .mai-milo{ width: 50px; height: 50px; }
   #mai-teaser{ display: none !important; }
   #mai-close{ display: flex; }
   #mai-subtitle-text, .mai-subtitle .mai-sep{ display: none; }
@@ -547,21 +526,20 @@
 <div id="mai-root">
 
   <div id="mai-teaser">
-    <img class="mai-teaser-face" id="mai-teaser-face" src="" alt="">
-    <span class="mai-teaser-body"><span class="mai-teaser-name">Milo</span><span id="mai-teaser-text">Need assistance? Chat with Milo</span></span>
+    <span class="mai-teaser-body"><span class="mai-teaser-name">Milo</span><span id="mai-teaser-text">Need help choosing the right product?</span></span>
     <button id="mai-teaser-close" aria-label="Dismiss">✕</button>
   </div>
 
   <button id="mai-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Chat with Milo">
-    <span class="mai-toggle-face"><img id="mai-toggle-logo" src="" alt=""></span>
-    <span class="mai-toggle-x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    <span class="mai-fig-wrap" id="mai-toggle-fig"><span class="mai-float"><span class="mai-sway"><span class="mai-fig"><span class="mai-fig-breathe"><img class="mai-on" src="" alt=""><img src="" alt=""></span></span></span></span></span><span class="mai-shadow"></span>
     <span id="mai-badge" aria-hidden="true"></span>
   </button>
+
+  <div id="mai-stand" aria-hidden="true"><span class="mai-fig-wrap" id="mai-stand-fig"><span class="mai-float"><span class="mai-sway"><span class="mai-fig"><span class="mai-fig-breathe"><img class="mai-on" src="" alt=""><img src="" alt=""></span></span></span></span></span><span class="mai-shadow"></span></div>
 
   <div id="mai-box" role="dialog" aria-modal="true" aria-label="Milo – Milestones AI Assistant" aria-hidden="true">
 
     <div id="mai-header">
-      <div class="mai-milo" id="mai-milo"><div class="mai-milo-face"><img id="mai-milo-img" src="" alt=""></div><span class="mai-milo-dot"></span></div>
       <div class="mai-header-text">
         <div class="mai-title">Milo <span class="mai-ai-tag">AI</span></div>
         <div class="mai-subtitle"><span id="mai-subtitle-text">Sales assistant</span><span class="mai-sep">|</span><span class="mai-status" id="mai-status">Online</span></div>
@@ -596,7 +574,7 @@
     <div id="mai-live-banner" role="status"><span class="mai-live-dot"></span><span id="mai-live-text"></span></div>
 
     <div id="mai-offline-banner" role="status">
-      <img class="mai-banner-face" id="mai-offline-face" src="" alt="">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
       <span id="mai-offline-text">You are offline. Your messages will be sent once the connection is restored.</span>
     </div>
 
@@ -641,11 +619,8 @@
         <button type="button" class="mai-lead-x" id="mai-lead-x" aria-label="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
-        <div class="mai-lead-head">
-          <img class="mai-lead-milo" id="mai-lead-milo" src="" alt="">
-          <div><h3 class="mai-lead-title" id="mai-lead-title"></h3>
-          <p class="mai-lead-sub" id="mai-lead-sub"></p></div>
-        </div>
+        <h3 class="mai-lead-title" id="mai-lead-title"></h3>
+        <p class="mai-lead-sub" id="mai-lead-sub"></p>
         <div class="mai-lead-grid">
           <div class="mai-lead-field"><label for="mai-lead-name"><span data-t="name"></span> <b>*</b></label><input id="mai-lead-name" type="text" autocomplete="name" maxlength="80"></div>
           <div class="mai-lead-field"><label for="mai-lead-phone"><span data-t="phone"></span> <b>*</b></label><input id="mai-lead-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></div>
@@ -678,7 +653,7 @@ var WEBHOOK               = "https://students.milestones-tech.com/webhook/Milest
 var LIVE_URL              = "https://students.milestones-tech.com/webhook/milo-live"; // team member replies
 var WHATSAPP_NUMBER       = "201288818012";        // international format, digits only
 var LOGO_URL              = "milestones_group_logo.png"; // footer mark and chat background
-var MILO_PATH             = "milo/";               // folder with Milo's pictures (face-*.webp, body-*.webp)
+var MILO_PATH             = "milo/";               // folder with Milo's pictures (body-*.webp)
 var MAX_HISTORY           = 60;
 var STATUS_CHECK_INTERVAL = 60 * 1000;
 var MAX_VOICE_SECONDS     = 60;                    // recording stops and sends automatically
@@ -703,11 +678,11 @@ var I18N = {
     offline: "You are offline. Your messages will be sent once the connection is restored.",
     clear: "Clear conversation",
     changeLang: "Change language · تغيير اللغة",
-    welcome: "Welcome to Milestones Group. I am Milo, your virtual sales assistant.\nHow may I help you today?",
-    welcomeNoMic: "Welcome to Milestones Group. I am Milo, your virtual sales assistant.\nHow may I help you today?",
+    welcome: "Welcome to Milestones Group. I am Milo, your virtual sales assistant.\nI can help you choose the right products from our range and answer your questions about them, and I can connect you with our sales team when you need them.\nHow may I help you today?",
+    welcomeNoMic: "Welcome to Milestones Group. I am Milo, your virtual sales assistant.\nI can help you choose the right products from our range and answer your questions about them, and I can connect you with our sales team when you need them.\nHow may I help you today?",
     today: "Today", yesterday: "Yesterday",
     voiceMessage: "Voice message",
-    transcribing: "Transcribing…",
+    transcribing: "Processing your voice message…",
     notHeard: "Your voice message could not be understood.",
     notSent: "Not sent · Tap to retry",
     tooShort: "The voice message was too short. Please record again or type your question.",
@@ -715,7 +690,7 @@ var I18N = {
     micDenied: "Microphone access is blocked. Please allow it in your browser settings, or type your message instead.",
     micError: "Voice messages are not available on this device. Please type your message instead.",
     pickLangFirst: "Please select a language first. · يرجى اختيار اللغة أولاً.",
-    teaser: "Need assistance? Chat with Milo",
+    teaser: "Need help choosing the right product?",
     chosen: "English",
     leadTitle: "Before you go",
     leadSub: "Leave your details and one of our sales consultants will contact you with the right solution and a quotation.",
@@ -736,10 +711,7 @@ var I18N = {
     teamName: "Customer service", teamFallback: "Our team",
     fillDetails: "Fill in my details", detailsSent: "Details sent",
     formTitle: "Your contact details", formSub: "Leave your details and our sales team will contact you shortly.",
-    thinking: "Milo is typing…",
-    heroTitle: "Hi, I'm Milo",
-    heroSub: "Your AI sales assistant at Milestones Group. Ask me about products, solutions and quotations.",
-    heroTags: ["Product advice", "Quotations", "Voice messages"]
+    thinking: "Milo is typing…"
   },
   ar: {
     placeholder: "اكتب رسالتك…",
@@ -750,11 +722,11 @@ var I18N = {
     offline: "أنت غير متصل بالإنترنت. سيتم إرسال رسائلك عند عودة الاتصال.",
     clear: "مسح المحادثة",
     changeLang: "تغيير اللغة · Change language",
-    welcome: "مرحباً بك في ميلستونز جروب. أنا ميلو، مساعدك الافتراضي لخدمة المبيعات.\nكيف يمكنني مساعدتك اليوم؟",
-    welcomeNoMic: "مرحباً بك في ميلستونز جروب. أنا ميلو، مساعدك الافتراضي لخدمة المبيعات.\nكيف يمكنني مساعدتك اليوم؟",
+    welcome: "مرحباً بك في ميلستونز جروب. أنا ميلو، مساعدك الافتراضي لخدمة المبيعات.\nيمكنني مساعدتك في اختيار المنتجات المناسبة من حلولنا والإجابة عن أسئلتك عنها، وتوصيلك بفريق المبيعات عند الحاجة.\nكيف يمكنني مساعدتك اليوم؟",
+    welcomeNoMic: "مرحباً بك في ميلستونز جروب. أنا ميلو، مساعدك الافتراضي لخدمة المبيعات.\nيمكنني مساعدتك في اختيار المنتجات المناسبة من حلولنا والإجابة عن أسئلتك عنها، وتوصيلك بفريق المبيعات عند الحاجة.\nكيف يمكنني مساعدتك اليوم؟",
     today: "اليوم", yesterday: "أمس",
     voiceMessage: "رسالة صوتية",
-    transcribing: "جارٍ تحويل الصوت إلى نص…",
+    transcribing: "جارٍ معالجة الرسالة الصوتية…",
     notHeard: "تعذّر فهم الرسالة الصوتية.",
     notSent: "لم تُرسل · اضغط لإعادة المحاولة",
     tooShort: "الرسالة الصوتية قصيرة جداً. يرجى التسجيل مرة أخرى أو كتابة سؤالك.",
@@ -762,7 +734,7 @@ var I18N = {
     micDenied: "تعذّر الوصول إلى الميكروفون. يرجى السماح باستخدامه من إعدادات المتصفح، أو كتابة رسالتك.",
     micError: "الرسائل الصوتية غير متاحة على هذا الجهاز. يرجى كتابة رسالتك.",
     pickLangFirst: "يرجى اختيار اللغة أولاً. · Please select a language first.",
-    teaser: "هل تحتاج إلى مساعدة؟ تحدث مع ميلو",
+    teaser: "هل تحتاج مساعدة في اختيار المنتج المناسب؟",
     chosen: "العربية",
     leadTitle: "قبل أن تغادر",
     leadSub: "اترك بياناتك وسيتواصل معك أحد مستشاري المبيعات لترشيح الحل المناسب وتقديم عرض سعر.",
@@ -783,13 +755,9 @@ var I18N = {
     teamName: "خدمة العملاء", teamFallback: "فريقنا",
     fillDetails: "ملء البيانات", detailsSent: "تم إرسال البيانات",
     formTitle: "بيانات التواصل", formSub: "اترك بياناتك وسيتواصل معك فريق المبيعات في أقرب وقت.",
-    thinking: "ميلو يكتب…",
-    heroTitle: "أهلاً، أنا ميلو",
-    heroSub: "مساعدك الذكي للمبيعات في ميلستونز جروب. اسألني عن المنتجات والحلول وعروض الأسعار.",
-    heroTags: ["ترشيح المنتجات", "عروض الأسعار", "رسائل صوتية"]
+    thinking: "ميلو يكتب…"
   }
 };
-var HERO_BILINGUAL = { title: "Hi, I'm Milo", lines: ["Your AI sales assistant at Milestones Group", "أهلاً، أنا ميلو، مساعدك الذكي للمبيعات"] };
 
 /* ---- MILO'S EXPRESSIONS ----
    wave = greeting / resting, thumbsup = normal answer, amazed = several options to show,
@@ -810,7 +778,6 @@ function moodFor(text){
   if(/^\s*(hi|hello|hey|welcome|أهلاً|أهلا|اهلا|مرحباً|مرحبا|أهلاً بك)/i.test(s)) return "wave";
   return "thumbsup";
 }
-function faceUrl(m){ return MILO_PATH + "face-" + (MOODS[m] ? m : "wave") + ".webp"; }
 function bodyUrl(m){ return MILO_PATH + "body-" + (MOODS[m] ? m : "wave") + ".webp"; }
 var LANG_QUESTION = "Welcome to Milestones Group.\nمرحباً بك في ميلستونز جروب.\n\nPlease select your preferred language.\nيرجى اختيار اللغة المفضلة.";
 
@@ -840,33 +807,51 @@ var state = {
   mode: "ai", agent: "", leadMode: "leaving",
   mood: "", restMood: "wave", moodTimer: null, thinking: false, hero: null
 };
-var miloEl = $("mai-milo"), miloImg = $("mai-milo-img"), toggleImg = $("mai-toggle-logo");
+var standEl = $("mai-stand"), standFig = $("mai-stand-fig"), toggleFig = $("mai-toggle-fig");
 
-// Changes Milo's face in the header, the launcher and the welcome card.
-// hold (ms): go back to the resting face afterwards.
+// Smoothly cross-fades a Milo figure to a new picture (waits until it is loaded).
+function crossfade(wrap, src){
+  var imgs = wrap.querySelectorAll("img"), cur = wrap.querySelector("img.mai-on") || imgs[0];
+  if(cur.getAttribute("src") === src) return;
+  var next = cur === imgs[0] ? imgs[1] : imgs[0], token = String(Date.now() + Math.random());
+  wrap.setAttribute("data-token", token);
+  var show = function(){
+    if(wrap.getAttribute("data-token") !== token) return;
+    next.classList.add("mai-on"); cur.classList.remove("mai-on");
+  };
+  next.onload = show; next.src = src;
+  if(next.complete && next.naturalWidth) show();
+}
+
+// A short body gesture: "hop" (happy), "sink" (sad), "nod" (thinking / ok).
+function gesture(wrap, kind){
+  ["mai-hop", "mai-sink", "mai-nod"].forEach(function(c){ wrap.classList.remove(c); });
+  void wrap.offsetWidth;
+  wrap.classList.add("mai-" + kind);
+  clearTimeout(wrap._g); wrap._g = setTimeout(function(){ wrap.classList.remove("mai-" + kind); }, 1100);
+}
+var MOOD_GESTURE = { wave: "hop", celebrate: "hop", amazed: "hop", thumbsup: "nod", confused: "nod", sad: "sink" };
+
+// Changes Milo's expression (standing Milo beside the chat and the launcher).
+// hold (ms): go back to the resting expression afterwards.
 function setMood(m, hold){
   m = MOODS[m] ? m : "wave";
   clearTimeout(state.moodTimer);
   if(m !== state.mood){
     state.mood = m;
-    miloImg.src = faceUrl(m);
-    miloEl.classList.remove("mai-pop"); void miloEl.offsetWidth; miloEl.classList.add("mai-pop");
-    if(!toggleBtn.matches(":hover")) toggleImg.src = faceUrl(m);
-    if(state.hero){
-      var b = state.hero.body; b.src = bodyUrl(m);
-      b.classList.remove("mai-swap"); void b.offsetWidth; b.classList.add("mai-swap");
-    }
-    if(m === "celebrate" || m === "amazed"){ miloEl.classList.remove("mai-burst"); void miloEl.offsetWidth; miloEl.classList.add("mai-burst"); }
+    crossfade(standFig, bodyUrl(m));
+    if(box.classList.contains("mai-open")) gesture(standFig, MOOD_GESTURE[m]);
+    if(!toggleBtn.matches(":hover")) crossfade(toggleFig, bodyUrl(m));
   }
   if(hold) state.moodTimer = setTimeout(function(){ setMood(state.restMood); }, hold);
 }
 function setThinking(on){
   state.thinking = !!on;
-  miloEl.classList.toggle("mai-thinking", state.thinking);
+  standEl.classList.toggle("mai-thinking", state.thinking);
   if(state.thinking) setMood("confused");
   refreshStatus();
 }
-function preloadMilo(){ for(var m in MOODS){ (new Image()).src = faceUrl(m); (new Image()).src = bodyUrl(m); } }
+function preloadMilo(){ for(var m in MOODS){ (new Image()).src = bodyUrl(m); } }
 var rec = { active: false, recorder: null, stream: null, chunks: [], startedAt: 0, timer: null, mime: "",
             audioCtx: null, analyser: null, raf: null, levels: [], peak: 0, lastSample: 0 };
 var currentAudio = null; // the voice message currently playing
@@ -944,20 +929,19 @@ function applyLanguage(){
   $("mai-talk-team-label").textContent = t.talkTeam;
   if(typeof refreshLiveBanner === "function") refreshLiveBanner();
   teaserText.textContent = state.language ? t.teaser : (browserPrefersArabic() ? I18N.ar.teaser : I18N.en.teaser);
-  fillHero();
   setStatus(state.isOnline);
 }
 
 /* ---- STATUS ---- */
 function setStatus(isOnline){
   state.isOnline = isOnline;
-  miloEl.classList.toggle("mai-away", !isOnline);
   refreshStatus();
 }
 function refreshStatus(){
   var typing = state.thinking && state.mode !== "human";
   statusEl.textContent = typing ? T().thinking : (state.isOnline ? T().active : T().away);
   statusEl.classList.toggle("mai-typing-status", typing);
+  statusEl.classList.toggle("mai-away", !typing && !state.isOnline);
 }
 function checkSystemStatus(){
   if(!navigator.onLine){ setStatus(false); return; }
@@ -1032,46 +1016,11 @@ function renderRich(el, content){
                               .replace(/^<div class="mai-gap"><\/div>|<div class="mai-gap"><\/div>$/g, "");
 }
 
-/* Welcome card: full-body Milo that follows his current expression. */
-function renderHero(){
-  if(state.hero && state.hero.el.parentNode) state.hero.el.remove();
-  var el = document.createElement("div"); el.className = "mai-hero";
-  el.innerHTML = '<div class="mai-hero-stage"><img class="mai-hero-body" alt=""></div>' +
-                 '<div class="mai-hero-text"><div class="mai-hero-title"></div><div class="mai-hero-sub"></div><div class="mai-hero-tags"></div></div>';
-  var body = el.querySelector(".mai-hero-body");
-  body.src = bodyUrl(state.mood || "wave");
-  state.hero = { el: el, body: body };
-  fillHero();
-  messages.insertBefore(el, messages.firstChild);
-}
-function fillHero(){
-  if(!state.hero) return;
-  var el = state.hero.el, t = state.language ? T() : null;
-  el.querySelector(".mai-hero-title").textContent = t ? t.heroTitle : HERO_BILINGUAL.title;
-  var sub = el.querySelector(".mai-hero-sub");
-  sub.textContent = "";
-  (t ? [t.heroSub] : HERO_BILINGUAL.lines).forEach(function(line){
-    var d = document.createElement("div"); d.textContent = line; d.dir = hasArabic(line) ? "rtl" : "ltr";
-    if(!t) d.style.textAlign = hasArabic(line) ? "right" : "left";
-    sub.appendChild(d);
-  });
-  el.dir = state.language === "ar" ? "rtl" : "ltr";
-  var tags = el.querySelector(".mai-hero-tags"); tags.innerHTML = "";
-  (t ? t.heroTags : []).forEach(function(x){ var s = document.createElement("span"); s.className = "mai-hero-tag"; s.textContent = x; tags.appendChild(s); });
-}
-
 function makeRow(type, date, mood){
   maybeInsertDayDivider(date);
   var grouped = lastMessageSender() === type;
   var row = document.createElement("div");
   row.className = "mai-row " + (type === "user" ? "mai-row-user" : "mai-row-bot") + (grouped ? " mai-grouped" : "");
-  if(type !== "user"){
-    // Same expression as the message just above -> spacer; a new expression always shows Milo's face.
-    var rows = messages.querySelectorAll(".mai-row"), prev = rows.length ? rows[rows.length - 1] : null;
-    if(grouped && prev && prev.getAttribute("data-mood") === (mood || "")){ var sp = document.createElement("span"); sp.className = "mai-avatar-spacer"; row.appendChild(sp); }
-    else { var av = document.createElement("img"); av.className = "mai-avatar"; av.src = faceUrl(mood); av.alt = ""; row.appendChild(av); }
-    row.setAttribute("data-mood", mood || "");
-  }
   var bubble = document.createElement("div");
   bubble.className = "mai-msg " + (type === "user" ? "mai-user" : "mai-bot");
   row.appendChild(bubble);
@@ -1168,9 +1117,8 @@ function markFailed(h, retryFn){
 function showTyping(){
   hideTyping();
   var row = document.createElement("div"); row.className = "mai-row mai-row-bot"; row.id = "mai-typing-row";
-  var av = document.createElement("img"); av.className = "mai-avatar mai-thinking"; av.src = faceUrl("confused"); av.alt = "";
   var b = document.createElement("div"); b.className = "mai-typing"; b.innerHTML = "<span></span><span></span><span></span>";
-  row.appendChild(av); row.appendChild(b); messages.appendChild(row); scrollToBottom();
+  row.appendChild(b); messages.appendChild(row); scrollToBottom();
   setThinking(true);
 }
 function hideTyping(){ var el = $("mai-typing-row"); if(el) el.remove(); if(state.thinking) setThinking(false); }
@@ -1436,7 +1384,7 @@ function fillLeadTexts(){
   var t = T(), formMode = state.leadMode === "form";
   leadBox.setAttribute("dir", state.language === "ar" ? "rtl" : "ltr");
   leadBox.setAttribute("lang", state.language === "ar" ? "ar" : "en");
-  $("mai-lead-milo").src = bodyUrl(formMode ? "thumbsup" : "sad");
+  setMood(formMode ? "thumbsup" : "sad");
   $("mai-lead-title").textContent = formMode ? t.formTitle : t.leadTitle;
   $("mai-lead-sub").textContent = formMode ? t.formSub : t.leadSub;
   var map = { name: t.leadName, phone: t.leadPhone, company: t.leadCompany, email: t.leadEmail, note: t.leadNote, egypt: t.leadEgypt, uae: t.leadUae, mail: t.leadMail };
@@ -1536,10 +1484,6 @@ function addAgentMessage(content, agent, opts){
   var h = makeRow("bot", opts.date || new Date());
   h.row.classList.add("mai-row-agent");
   h.row.classList.toggle("mai-grouped", afterAgent);
-  var slot = h.row.querySelector(".mai-avatar, .mai-avatar-spacer"), mark = document.createElement("span");
-  if(afterAgent){ mark.className = "mai-avatar-spacer"; }
-  else { mark.className = "mai-avatar-agent"; mark.textContent = String(agent || "M").trim().charAt(0) || "M"; }
-  if(slot) slot.parentNode.replaceChild(mark, slot);
   h.bubble.classList.remove("mai-bot"); h.bubble.classList.add("mai-agent");
   var nm = document.createElement("div"); nm.className = "mai-agent-name"; nm.textContent = (agent || T().teamFallback) + " · " + T().teamName;
   var tx = document.createElement("div"); tx.dir = "auto"; renderPlain(tx, content);
@@ -1600,7 +1544,6 @@ document.addEventListener("visibilitychange", scheduleLivePoll);
 /* ---- OPEN / CLOSE ---- */
 function renderWelcome(){
   var history = loadHistory();
-  renderHero();
   if(history.length){
     history.forEach(function(e){
       if(e.kind === "voice") addVoiceMessage({ date: new Date(e.date), duration: e.duration, bars: e.bars, transcript: e.transcript || T().notHeard });
@@ -1624,6 +1567,7 @@ function openChat(){
   if(isMobile()){ document.documentElement.style.overflow = "hidden"; document.body.style.overflow = "hidden"; }
   else input.focus();
   if(!state.hasOpenedBefore){ state.hasOpenedBefore = true; renderWelcome(); }
+  setTimeout(function(){ if(box.classList.contains("mai-open")) gesture(standFig, "hop"); }, 520);
   if(visitorHasWritten() || state.mode !== "ai") pollLive(); else scheduleLivePoll();
 }
 function closeChat(){
@@ -1666,7 +1610,7 @@ clearChatBtn.addEventListener("click", function(){
   if(rec.active) stopRecording(false);
   if(currentAudio) currentAudio.pause();
   messages.innerHTML = ""; state.lastRenderedDay = null; state.langChoices = null;
-  clearHistory(); live.lastId = 0; setMode("ai"); renderWelcome(); refreshSendIcon();
+  clearHistory(); state.wrote = false; live.lastId = 0; setMode("ai"); renderWelcome(); refreshSendIcon();
 });
 changeLangBtn.addEventListener("click", function(){ menu.classList.remove("mai-open"); renderLanguagePicker(); });
 $("mai-close").addEventListener("click", function(e){ e.stopPropagation(); requestClose(); });
@@ -1696,9 +1640,22 @@ function refreshRestMood(){
 window.addEventListener("online", refreshRestMood);
 window.addEventListener("offline", refreshRestMood);
 
-// Launcher: Milo looks surprised when the visitor points at him.
-toggleBtn.addEventListener("mouseenter", function(){ if(!box.classList.contains("mai-open")) toggleImg.src = faceUrl("amazed"); });
-toggleBtn.addEventListener("mouseleave", function(){ toggleImg.src = faceUrl(state.mood || "wave"); });
+// Launcher: Milo is happy when the visitor points at him.
+toggleBtn.addEventListener("mouseenter", function(){ if(!box.classList.contains("mai-open")){ crossfade(toggleFig, bodyUrl("celebrate")); gesture(toggleFig, "hop"); } });
+// While the chat is closed Milo waves now and then to invite the visitor (a few times only).
+var attention = { count: 0, timer: null };
+function scheduleAttention(){
+  clearTimeout(attention.timer);
+  if(attention.count >= 5) return;
+  attention.timer = setTimeout(function(){
+    if(!box.classList.contains("mai-open") && !document.hidden && !toggleBtn.matches(":hover")){
+      attention.count++;
+      crossfade(toggleFig, bodyUrl("wave")); gesture(toggleFig, "hop");
+    }
+    scheduleAttention();
+  }, 14000);
+}
+toggleBtn.addEventListener("mouseleave", function(){ crossfade(toggleFig, bodyUrl(state.mood || "wave")); });
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize", function(){
     if(!isMobile() || !box.classList.contains("mai-open")){ resetMobileBoxSizing(); return; }
@@ -1713,12 +1670,13 @@ window.addEventListener("resize", function(){ if(!isMobile()) resetMobileBoxSizi
 (function(){ var st = loadLiveState(); live.lastId = Number(st.lastId) || 0; state.mode = st.mode || "ai"; state.agent = st.agent || ""; refreshLiveBanner(); scheduleLivePoll(); })();
 loadFont();
 $("mai-header-logo").src = LOGO_URL;
-$("mai-teaser-face").src = faceUrl("wave");
-$("mai-offline-face").src = faceUrl("sad");
 watermark.style.backgroundImage = "url('" + LOGO_URL + "')";
 state.restMood = navigator.onLine ? "wave" : "sad";
 setMood(state.restMood);
 preloadMilo();
+toggleBtn.classList.add("mai-enter");
+setTimeout(function(){ toggleBtn.classList.remove("mai-enter"); }, 1600);
+scheduleAttention();
 applyLanguage(); refreshConnectionBanner(); refreshSendIcon();
 checkSystemStatus(); setInterval(checkSystemStatus, STATUS_CHECK_INTERVAL);
 })();
